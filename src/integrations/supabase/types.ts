@@ -14,7 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      food_logs: {
+        Row: {
+          calories: number
+          carbs_g: number
+          confidence: string
+          created_at: string
+          fat_g: number
+          food_name: string
+          id: string
+          image_url: string | null
+          notes: string | null
+          protein_g: number
+          session_id: string
+        }
+        Insert: {
+          calories?: number
+          carbs_g?: number
+          confidence?: string
+          created_at?: string
+          fat_g?: number
+          food_name: string
+          id?: string
+          image_url?: string | null
+          notes?: string | null
+          protein_g?: number
+          session_id: string
+        }
+        Update: {
+          calories?: number
+          carbs_g?: number
+          confidence?: string
+          created_at?: string
+          fat_g?: number
+          food_name?: string
+          id?: string
+          image_url?: string | null
+          notes?: string | null
+          protein_g?: number
+          session_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

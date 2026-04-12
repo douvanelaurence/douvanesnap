@@ -2,6 +2,7 @@ import { useRef, useState, useCallback, useEffect } from "react";
 import { Camera, SwitchCamera, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import DailyLog from "@/components/DailyLog";
 
 interface CameraScreenProps {
   onCapture: (imageData: string) => void;
@@ -185,6 +186,8 @@ const CameraScreen = ({ onCapture }: CameraScreenProps) => {
         className="hidden"
         onChange={handleFileChange}
       />
+
+      <DailyLog />
     </motion.div>
   );
 };
