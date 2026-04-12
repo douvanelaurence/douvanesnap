@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { Camera } from "lucide-react";
+import { useRef, useState, useCallback, useEffect } from "react";
+import { Camera, SwitchCamera, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 
@@ -8,20 +8,133 @@ interface CameraScreenProps {
 }
 
 const CameraScreen = ({ onCapture }: CameraScreenProps) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const [cameraActive, setCameraActive] = useState(false);
+  const [facingMode, setFacingMode] = useState<"environment" | "user">("environment");
+  const [cameraError, setCameraError] = useState(false);
+
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setCameraActive(false);
+  }, []);
+
+  const startCamera = useCallback(async (facing: "environment" | "user") => {
+    stopCamera();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1280 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      setCameraActive(true);
+      setCameraError(false);
+    } catch {
+      setCameraError(true);
+      setCameraActive(false);
+    }
+  }, [stopCamera]);
+
+  useEffect(() => {
+    return () => stopCamera();
+  }, [stopCamera]);
+
+  const handleCapture = () => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    stopCamera();
+    onCapture(dataUrl);
+  };
+
+  const handleFlip = () => {
+    const next = facingMode === "environment" ? "user" : "environment";
+    setFacingMode(next);
+    startCamera(next);
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     const reader = new FileReader();
-    reader.onloadend = () => {
-      const result = reader.result as string;
-      onCapture(result);
-    };
+    reader.onloadend = () => onCapture(reader.result as string);
     reader.readAsDataURL(file);
   };
 
+  // Live camera view
+  if (cameraActive) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 bg-black flex flex-col z-50"
+      >
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className="flex-1 object-cover w-full"
+        />
+        <canvas ref={canvasRef} className="hidden" />
+
+        {/* Top bar */}
+        <div className="absolute top-4 left-4 right-4 flex justify-between">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-white bg-black/40 backdrop-blur-sm rounded-full"
+            onClick={() => stopCamera()}
+          >
+            <X className="w-5 h-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-white bg-black/40 backdrop-blur-sm rounded-full"
+            onClick={handleFlip}
+          >
+            <SwitchCamera className="w-5 h-5" />
+          </Button>
+        </div>
+
+        {/* Capture button */}
+        <div className="absolute bottom-8 left-0 right-0 flex justify-center">
+          <motion.div whileTap={{ scale: 0.9 }}>
+            <button
+              onClick={handleCapture}
+              className="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center"
+            >
+              <div className="w-16 h-16 rounded-full bg-white" />
+            </button>
+          </motion.div>
+        </div>
+      </motion.div>
+    );
+  }
+
+  // Default landing
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -38,29 +151,37 @@ const CameraScreen = ({ onCapture }: CameraScreenProps) => {
         </p>
       </div>
 
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.92 }}
-      >
-        <Button
-          variant="snap"
-          size="lg"
-          className="w-32 h-32 rounded-full text-xl"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <Camera className="!w-10 !h-10" />
-        </Button>
-      </motion.div>
+      <div className="flex flex-col items-center gap-4">
+        <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.92 }}>
+          <Button
+            variant="snap"
+            size="lg"
+            className="w-32 h-32 rounded-full text-xl"
+            onClick={() => startCamera(facingMode)}
+          >
+            <Camera className="!w-10 !h-10" />
+          </Button>
+        </motion.div>
 
-      <p className="text-muted-foreground text-xs">
-        Tap to snap or upload a photo
-      </p>
+        {cameraError && (
+          <p className="text-destructive text-xs text-center max-w-[250px]">
+            Camera access denied. Use the upload button instead.
+          </p>
+        )}
+
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          className="flex items-center gap-2 text-muted-foreground text-xs hover:text-primary transition-colors"
+        >
+          <Upload className="w-4 h-4" />
+          Or upload from gallery
+        </button>
+      </div>
 
       <input
         ref={fileInputRef}
         type="file"
         accept="image/*"
-        capture="environment"
         className="hidden"
         onChange={handleFileChange}
       />
