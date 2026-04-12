@@ -38,10 +38,6 @@ const CameraScreen = ({ onCapture, onOpenHistory }: CameraScreenProps) => {
         audio: false,
       });
       streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
       setCameraActive(true);
       setCameraError(false);
     } catch {
@@ -49,6 +45,14 @@ const CameraScreen = ({ onCapture, onOpenHistory }: CameraScreenProps) => {
       setCameraActive(false);
     }
   }, [stopCamera]);
+
+  // Attach stream to video element after it mounts
+  useEffect(() => {
+    if (cameraActive && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [cameraActive]);
 
   useEffect(() => {
     return () => stopCamera();
