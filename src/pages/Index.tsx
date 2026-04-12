@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import CameraScreen from "@/components/CameraScreen";
 import LoadingScreen from "@/components/LoadingScreen";
 import ResultsScreen from "@/components/ResultsScreen";
+import { useDailyLog } from "@/hooks/useDailyLog";
 
 type Screen = "camera" | "loading" | "results";
 
@@ -22,6 +23,7 @@ const Index = () => {
   const [screen, setScreen] = useState<Screen>("camera");
   const [imageUrl, setImageUrl] = useState("");
   const [nutritionData, setNutritionData] = useState<NutritionData | null>(null);
+  const { addMeal } = useDailyLog();
 
   const handleCapture = async (imageData: string) => {
     setImageUrl(imageData);
@@ -37,6 +39,18 @@ const Index = () => {
 
       setNutritionData(data);
       setScreen("results");
+
+      // Save to daily log
+      addMeal.mutate({
+        food_name: data.food_name,
+        calories: data.calories,
+        protein_g: data.protein_g,
+        carbs_g: data.carbs_g,
+        fat_g: data.fat_g,
+        confidence: data.confidence,
+        notes: data.notes || "",
+        image_url: imageData,
+      });
     } catch (err: any) {
       console.error("Analysis failed:", err);
       toast.error(err.message || "Failed to analyze food. Please try again.");
