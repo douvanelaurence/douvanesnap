@@ -11,6 +11,7 @@ interface CameraScreenProps {
 }
 
 const CameraScreen = ({ onCapture, onOpenHistory }: CameraScreenProps) => {
+  const { signOut } = useAuth();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
