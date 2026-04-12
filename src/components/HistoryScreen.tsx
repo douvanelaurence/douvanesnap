@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { getSessionId } from "@/lib/session";
+import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 import { ArrowLeft, Drumstick, Wheat, Droplets } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -65,20 +65,22 @@ interface HistoryScreenProps {
 }
 
 const HistoryScreen = ({ onBack }: HistoryScreenProps) => {
-  const sessionId = getSessionId();
+  const { user } = useAuth();
 
   const { data: days = [], isLoading } = useQuery({
-    queryKey: ["history", sessionId],
+    queryKey: ["history", user?.id],
     queryFn: async () => {
+      if (!user) return [];
       const { data, error } = await supabase
         .from("food_logs")
         .select("*")
-        .eq("session_id", sessionId)
+        .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(200);
       if (error) throw error;
       return groupByDay(data);
     },
+    enabled: !!user,
   });
 
   return (
@@ -88,14 +90,8 @@ const HistoryScreen = ({ onBack }: HistoryScreenProps) => {
       exit={{ opacity: 0, x: 40 }}
       className="flex flex-col min-h-screen px-4 py-6 gap-4"
     >
-      {/* Header */}
       <div className="flex items-center gap-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-full"
-          onClick={onBack}
-        >
+        <Button variant="ghost" size="icon" className="rounded-full" onClick={onBack}>
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <h1 className="font-heading font-bold text-xl text-foreground">History</h1>
@@ -117,7 +113,6 @@ const HistoryScreen = ({ onBack }: HistoryScreenProps) => {
         </div>
       )}
 
-      {/* Day groups */}
       <div className="space-y-5">
         {days.map((day, di) => (
           <motion.div
@@ -127,17 +122,10 @@ const HistoryScreen = ({ onBack }: HistoryScreenProps) => {
             transition={{ delay: di * 0.05 }}
             className="space-y-2"
           >
-            {/* Day header */}
             <div className="flex items-center justify-between">
-              <h2 className="font-heading font-semibold text-sm text-foreground">
-                {day.label}
-              </h2>
-              <span className="font-heading font-bold text-primary text-sm">
-                {day.totals.calories} cal
-              </span>
+              <h2 className="font-heading font-semibold text-sm text-foreground">{day.label}</h2>
+              <span className="font-heading font-bold text-primary text-sm">{day.totals.calories} cal</span>
             </div>
-
-            {/* Day macros summary */}
             <div className="flex gap-3 text-[11px]">
               <span className="flex items-center gap-1 text-primary">
                 <Drumstick className="w-3 h-3" /> {day.totals.protein.toFixed(0)}g
@@ -149,35 +137,19 @@ const HistoryScreen = ({ onBack }: HistoryScreenProps) => {
                 <Droplets className="w-3 h-3" /> {day.totals.fat.toFixed(0)}g
               </span>
             </div>
-
-            {/* Meals */}
             <div className="space-y-1.5">
               {day.meals.map((meal) => (
-                <div
-                  key={meal.id}
-                  className="flex items-center gap-3 rounded-xl border border-border bg-card p-3"
-                >
+                <div key={meal.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
                   {meal.image_url && (
-                    <img
-                      src={meal.image_url}
-                      alt={meal.food_name}
-                      className="w-10 h-10 rounded-lg object-cover flex-shrink-0"
-                    />
+                    <img src={meal.image_url} alt={meal.food_name} className="w-10 h-10 rounded-lg object-cover flex-shrink-0" />
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="font-heading font-semibold text-sm text-foreground truncate">
-                      {meal.food_name}
-                    </p>
+                    <p className="font-heading font-semibold text-sm text-foreground truncate">{meal.food_name}</p>
                     <p className="text-[11px] text-muted-foreground">
-                      {new Date(meal.created_at).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {new Date(meal.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </p>
                   </div>
-                  <p className="font-heading font-bold text-primary text-base flex-shrink-0">
-                    {meal.calories}
-                  </p>
+                  <p className="font-heading font-bold text-primary text-base flex-shrink-0">{meal.calories}</p>
                 </div>
               ))}
             </div>

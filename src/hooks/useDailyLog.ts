@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { getSessionId } from "@/lib/session";
+import { useAuth } from "@/contexts/AuthContext";
 
 export interface FoodLog {
   id: string;
@@ -24,22 +24,25 @@ function todayRange() {
 
 export function useDailyLog() {
   const qc = useQueryClient();
-  const sessionId = getSessionId();
+  const { user } = useAuth();
+  const userId = user?.id;
 
   const query = useQuery({
-    queryKey: ["daily-log", sessionId],
+    queryKey: ["daily-log", userId],
     queryFn: async () => {
+      if (!userId) return [];
       const { start, end } = todayRange();
       const { data, error } = await supabase
         .from("food_logs")
         .select("*")
-        .eq("session_id", sessionId)
+        .eq("user_id", userId)
         .gte("created_at", start)
         .lt("created_at", end)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data as FoodLog[];
     },
+    enabled: !!userId,
   });
 
   const addMeal = useMutation({
@@ -53,9 +56,10 @@ export function useDailyLog() {
       notes: string;
       image_url: string;
     }) => {
+      if (!userId) throw new Error("Not authenticated");
       const { error } = await supabase
         .from("food_logs")
-        .insert({ ...meal, session_id: sessionId });
+        .insert({ ...meal, user_id: userId, session_id: userId });
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["daily-log"] }),
