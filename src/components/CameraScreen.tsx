@@ -1,8 +1,9 @@
 import { useRef, useState, useCallback, useEffect } from "react";
-import { Camera, SwitchCamera, Upload, X, History } from "lucide-react";
+import { Camera, SwitchCamera, Upload, X, History, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import DailyLog from "@/components/DailyLog";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface CameraScreenProps {
   onCapture: (imageData: string) => void;
