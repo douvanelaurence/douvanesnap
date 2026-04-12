@@ -6,9 +6,10 @@ import DailyLog from "@/components/DailyLog";
 
 interface CameraScreenProps {
   onCapture: (imageData: string) => void;
+  onOpenHistory: () => void;
 }
 
-const CameraScreen = ({ onCapture }: CameraScreenProps) => {
+const CameraScreen = ({ onCapture, onOpenHistory }: CameraScreenProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);

@@ -5,9 +5,10 @@ import { toast } from "sonner";
 import CameraScreen from "@/components/CameraScreen";
 import LoadingScreen from "@/components/LoadingScreen";
 import ResultsScreen from "@/components/ResultsScreen";
+import HistoryScreen from "@/components/HistoryScreen";
 import { useDailyLog } from "@/hooks/useDailyLog";
 
-type Screen = "camera" | "loading" | "results";
+type Screen = "camera" | "loading" | "results" | "history";
 
 interface NutritionData {
   food_name: string;
@@ -40,7 +41,6 @@ const Index = () => {
       setNutritionData(data);
       setScreen("results");
 
-      // Save to daily log
       addMeal.mutate({
         food_name: data.food_name,
         calories: data.calories,
@@ -67,15 +67,15 @@ const Index = () => {
   return (
     <div className="max-w-md mx-auto">
       <AnimatePresence mode="wait">
-        {screen === "camera" && <CameraScreen key="camera" onCapture={handleCapture} />}
+        {screen === "camera" && (
+          <CameraScreen key="camera" onCapture={handleCapture} onOpenHistory={() => setScreen("history")} />
+        )}
         {screen === "loading" && <LoadingScreen key="loading" />}
         {screen === "results" && nutritionData && (
-          <ResultsScreen
-            key="results"
-            data={nutritionData}
-            imageUrl={imageUrl}
-            onReset={handleReset}
-          />
+          <ResultsScreen key="results" data={nutritionData} imageUrl={imageUrl} onReset={handleReset} />
+        )}
+        {screen === "history" && (
+          <HistoryScreen key="history" onBack={() => setScreen("camera")} />
         )}
       </AnimatePresence>
     </div>
