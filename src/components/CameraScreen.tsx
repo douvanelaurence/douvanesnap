@@ -151,7 +151,15 @@ const CameraScreen = ({ onCapture, onOpenHistory }: CameraScreenProps) => {
       className="flex flex-col items-center min-h-screen px-6 pt-16 pb-8 gap-8"
     >
       {/* Top bar */}
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 left-4 right-4 flex justify-between">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="rounded-full text-muted-foreground hover:text-foreground"
+          onClick={signOut}
+        >
+          <LogOut className="w-5 h-5" />
+        </Button>
         <Button
           variant="ghost"
           size="icon"
@@ -160,6 +168,7 @@ const CameraScreen = ({ onCapture, onOpenHistory }: CameraScreenProps) => {
         >
           <History className="w-5 h-5" />
         </Button>
+      </div>
       </div>
       <div className="text-center space-y-2">
         <h1 className="text-4xl font-heading font-bold text-gradient-primary">
