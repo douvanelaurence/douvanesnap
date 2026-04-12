@@ -169,7 +169,6 @@ const CameraScreen = ({ onCapture, onOpenHistory }: CameraScreenProps) => {
           <History className="w-5 h-5" />
         </Button>
       </div>
-      </div>
       <div className="text-center space-y-2">
         <h1 className="text-4xl font-heading font-bold text-gradient-primary">
           DaveSnap
