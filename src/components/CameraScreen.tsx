@@ -186,6 +186,8 @@ const CameraScreen = ({ onCapture }: CameraScreenProps) => {
         className="hidden"
         onChange={handleFileChange}
       />
+
+      <DailyLog />
     </motion.div>
   );
 };
