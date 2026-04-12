@@ -1,5 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from "react";
-import { Camera, SwitchCamera, Upload, X } from "lucide-react";
+import { Camera, SwitchCamera, Upload, X, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import DailyLog from "@/components/DailyLog";
@@ -142,8 +142,19 @@ const CameraScreen = ({ onCapture, onOpenHistory }: CameraScreenProps) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="flex flex-col items-center justify-center min-h-screen px-6 gap-8"
+      className="flex flex-col items-center min-h-screen px-6 pt-16 pb-8 gap-8"
     >
+      {/* Top bar */}
+      <div className="absolute top-4 right-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="rounded-full text-muted-foreground hover:text-foreground"
+          onClick={onOpenHistory}
+        >
+          <History className="w-5 h-5" />
+        </Button>
+      </div>
       <div className="text-center space-y-2">
         <h1 className="text-4xl font-heading font-bold text-gradient-primary">
           DaveSnap
