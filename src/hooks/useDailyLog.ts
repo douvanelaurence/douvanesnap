@@ -1,0 +1,76 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { getSessionId } from "@/lib/session";
+
+export interface FoodLog {
+  id: string;
+  food_name: string;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  confidence: string;
+  notes: string | null;
+  image_url: string | null;
+  created_at: string;
+}
+
+function todayRange() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toISOString();
+  return { start, end };
+}
+
+export function useDailyLog() {
+  const qc = useQueryClient();
+  const sessionId = getSessionId();
+
+  const query = useQuery({
+    queryKey: ["daily-log", sessionId],
+    queryFn: async () => {
+      const { start, end } = todayRange();
+      const { data, error } = await supabase
+        .from("food_logs")
+        .select("*")
+        .eq("session_id", sessionId)
+        .gte("created_at", start)
+        .lt("created_at", end)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as FoodLog[];
+    },
+  });
+
+  const addMeal = useMutation({
+    mutationFn: async (meal: {
+      food_name: string;
+      calories: number;
+      protein_g: number;
+      carbs_g: number;
+      fat_g: number;
+      confidence: string;
+      notes: string;
+      image_url: string;
+    }) => {
+      const { error } = await supabase
+        .from("food_logs")
+        .insert({ ...meal, session_id: sessionId });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["daily-log"] }),
+  });
+
+  const logs = query.data ?? [];
+  const totals = logs.reduce(
+    (acc, l) => ({
+      calories: acc.calories + l.calories,
+      protein: acc.protein + Number(l.protein_g),
+      carbs: acc.carbs + Number(l.carbs_g),
+      fat: acc.fat + Number(l.fat_g),
+    }),
+    { calories: 0, protein: 0, carbs: 0, fat: 0 }
+  );
+
+  return { logs, totals, addMeal, isLoading: query.isLoading };
+}
