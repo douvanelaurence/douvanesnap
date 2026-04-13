@@ -1,5 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from "react";
-import { Camera, SwitchCamera, Upload, X, History, LogOut } from "lucide-react";
+import { Camera, SwitchCamera, Upload, X, History, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import DailyLog from "@/components/DailyLog";
@@ -8,9 +8,10 @@ import { useAuth } from "@/contexts/AuthContext";
 interface CameraScreenProps {
   onCapture: (imageData: string) => void;
   onOpenHistory: () => void;
+  onOpenProfile: () => void;
 }
 
-const CameraScreen = ({ onCapture, onOpenHistory }: CameraScreenProps) => {
+const CameraScreen = ({ onCapture, onOpenHistory, onOpenProfile }: CameraScreenProps) => {
   const { signOut } = useAuth();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -152,14 +153,24 @@ const CameraScreen = ({ onCapture, onOpenHistory }: CameraScreenProps) => {
     >
       {/* Top bar */}
       <div className="absolute top-4 left-4 right-4 flex justify-between">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-full text-muted-foreground hover:text-foreground"
-          onClick={signOut}
-        >
-          <LogOut className="w-5 h-5" />
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full text-muted-foreground hover:text-foreground"
+            onClick={signOut}
+          >
+            <LogOut className="w-5 h-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full text-muted-foreground hover:text-foreground"
+            onClick={onOpenProfile}
+          >
+            <User className="w-5 h-5" />
+          </Button>
+        </div>
         <Button
           variant="ghost"
           size="icon"
