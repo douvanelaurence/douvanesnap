@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
-import { ArrowLeft, Drumstick, Wheat, Droplets } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { History, ChevronRight, Loader2 } from "lucide-react";
+import TopBar from "@/components/TopBar";
 
 interface DayGroup {
   date: string;
@@ -26,7 +26,6 @@ function groupByDay(rows: any[]): DayGroup[] {
   const today = new Date();
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
-
   const fmt = (d: Date) => d.toISOString().slice(0, 10);
   const todayStr = fmt(today);
   const yesterdayStr = fmt(yesterday);
@@ -35,19 +34,11 @@ function groupByDay(rows: any[]): DayGroup[] {
     const dateStr = fmt(new Date(r.created_at));
     if (!map.has(dateStr)) {
       let label = new Date(dateStr + "T00:00:00").toLocaleDateString(undefined, {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
+        weekday: "short", month: "short", day: "numeric",
       });
       if (dateStr === todayStr) label = "Today";
       else if (dateStr === yesterdayStr) label = "Yesterday";
-
-      map.set(dateStr, {
-        date: dateStr,
-        label,
-        meals: [],
-        totals: { calories: 0, protein: 0, carbs: 0, fat: 0 },
-      });
+      map.set(dateStr, { date: dateStr, label, meals: [], totals: { calories: 0, protein: 0, carbs: 0, fat: 0 } });
     }
     const group = map.get(dateStr)!;
     group.meals.push(r);
@@ -60,11 +51,7 @@ function groupByDay(rows: any[]): DayGroup[] {
   return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
 }
 
-interface HistoryScreenProps {
-  onBack: () => void;
-}
-
-const HistoryScreen = ({ onBack }: HistoryScreenProps) => {
+const HistoryScreen = () => {
   const { user } = useAuth();
 
   const { data: days = [], isLoading } = useQuery({
@@ -84,78 +71,79 @@ const HistoryScreen = ({ onBack }: HistoryScreenProps) => {
   });
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 40 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 40 }}
-      className="flex flex-col min-h-screen px-4 py-6 gap-4"
-    >
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="rounded-full" onClick={onBack}>
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <h1 className="font-heading font-bold text-xl text-foreground">History</h1>
-      </div>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="min-h-screen pb-32">
+      <TopBar />
+      <main className="pt-24 pb-8 px-6">
+        {/* Hero section */}
+        <section className="mb-8">
+          <h2 className="font-headline text-hud-text-dim uppercase tracking-widest text-sm font-bold flex items-center gap-2 mb-4">
+            <History className="w-4 h-4 text-hud-blue" /> Recent Snaps
+          </h2>
+        </section>
 
-      {isLoading && (
-        <div className="flex-1 flex items-center justify-center">
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-            className="w-8 h-8 rounded-full border-2 border-muted border-t-primary"
-          />
-        </div>
-      )}
+        {isLoading && (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 text-hud-blue animate-spin" />
+          </div>
+        )}
 
-      {!isLoading && days.length === 0 && (
-        <div className="flex-1 flex items-center justify-center">
-          <p className="text-muted-foreground text-sm">No meals logged yet. Snap your first meal!</p>
-        </div>
-      )}
+        {!isLoading && days.length === 0 && (
+          <div className="flex items-center justify-center py-20">
+            <p className="text-hud-text-dim text-sm">No meals logged yet. Snap your first meal!</p>
+          </div>
+        )}
 
-      <div className="space-y-5">
-        {days.map((day, di) => (
-          <motion.div
-            key={day.date}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: di * 0.05 }}
-            className="space-y-2"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-heading font-semibold text-sm text-foreground">{day.label}</h2>
-              <span className="font-heading font-bold text-primary text-sm">{day.totals.calories} cal</span>
-            </div>
-            <div className="flex gap-3 text-[11px]">
-              <span className="flex items-center gap-1 text-primary">
-                <Drumstick className="w-3 h-3" /> {day.totals.protein.toFixed(0)}g
-              </span>
-              <span className="flex items-center gap-1 text-blue-400">
-                <Wheat className="w-3 h-3" /> {day.totals.carbs.toFixed(0)}g
-              </span>
-              <span className="flex items-center gap-1 text-amber-400">
-                <Droplets className="w-3 h-3" /> {day.totals.fat.toFixed(0)}g
-              </span>
-            </div>
-            <div className="space-y-1.5">
-              {day.meals.map((meal) => (
-                <div key={meal.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-                  {meal.image_url && (
-                    <img src={meal.image_url} alt={meal.food_name} className="w-10 h-10 rounded-lg object-cover flex-shrink-0" />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <p className="font-heading font-semibold text-sm text-foreground truncate">{meal.food_name}</p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {new Date(meal.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                    </p>
+        <div className="space-y-6">
+          {days.map((day, di) => (
+            <motion.div
+              key={day.date}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: di * 0.05 }}
+              className="space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="font-headline font-bold text-hud-text text-lg">{day.label}</h3>
+                <span className="font-label text-hud-orange font-bold text-sm">{day.totals.calories} KCAL</span>
+              </div>
+
+              <div className="space-y-3">
+                {day.meals.map((meal) => (
+                  <div
+                    key={meal.id}
+                    className="group bg-hud-card hover:bg-hud-card-high transition-all duration-300 rounded-2xl p-4 flex gap-4 items-center shadow-xl"
+                  >
+                    {meal.image_url ? (
+                      <div className="relative w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0">
+                        <img src={meal.image_url} alt={meal.food_name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                      </div>
+                    ) : (
+                      <div className="w-20 h-20 rounded-2xl bg-hud-card-high flex items-center justify-center flex-shrink-0">
+                        <span className="text-2xl">🍽️</span>
+                      </div>
+                    )}
+                    <div className="flex-grow min-w-0">
+                      <h4 className="font-headline text-lg font-bold text-hud-text truncate">{meal.food_name}</h4>
+                      <div className="flex items-center gap-3 text-hud-text-dim mt-1">
+                        <span className="font-label text-xs">
+                          {new Date(meal.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                        </span>
+                        <div className="w-1 h-1 rounded-full bg-hud-outline" />
+                        <span className="font-label text-xs">{meal.protein_g}g P • {meal.carbs_g}g C • {meal.fat_g}g F</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <span className="font-label text-hud-orange font-bold text-sm">{meal.calories}</span>
+                      <ChevronRight className="w-4 h-4 text-hud-text-dim/30" />
+                    </div>
                   </div>
-                  <p className="font-heading font-bold text-primary text-base flex-shrink-0">{meal.calories}</p>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        ))}
-      </div>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </main>
     </motion.div>
   );
 };
