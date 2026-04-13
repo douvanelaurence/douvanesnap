@@ -6,9 +6,10 @@ import CameraScreen from "@/components/CameraScreen";
 import LoadingScreen from "@/components/LoadingScreen";
 import ResultsScreen from "@/components/ResultsScreen";
 import HistoryScreen from "@/components/HistoryScreen";
+import ProfileScreen from "@/components/ProfileScreen";
 import { useDailyLog } from "@/hooks/useDailyLog";
 
-type Screen = "camera" | "loading" | "results" | "history";
+type Screen = "camera" | "loading" | "results" | "history" | "profile";
 
 interface NutritionData {
   food_name: string;
@@ -68,7 +69,7 @@ const Index = () => {
     <div className="max-w-md mx-auto">
       <AnimatePresence mode="wait">
         {screen === "camera" && (
-          <CameraScreen key="camera" onCapture={handleCapture} onOpenHistory={() => setScreen("history")} />
+          <CameraScreen key="camera" onCapture={handleCapture} onOpenHistory={() => setScreen("history")} onOpenProfile={() => setScreen("profile")} />
         )}
         {screen === "loading" && <LoadingScreen key="loading" />}
         {screen === "results" && nutritionData && (
@@ -76,6 +77,9 @@ const Index = () => {
         )}
         {screen === "history" && (
           <HistoryScreen key="history" onBack={() => setScreen("camera")} />
+        )}
+        {screen === "profile" && (
+          <ProfileScreen key="profile" onBack={() => setScreen("camera")} />
         )}
       </AnimatePresence>
     </div>
