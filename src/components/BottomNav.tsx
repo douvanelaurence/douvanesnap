@@ -18,7 +18,7 @@ const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const hideOn = ["/login", "/signup", "/forgot-password", "/reset-password"];
+  const hideOn = ["/login", "/signup", "/forgot-password", "/reset-password", "/loading", "/results", "/profile"];
   if (hideOn.includes(location.pathname)) return null;
 
   return (
