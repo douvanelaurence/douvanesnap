@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,47 +6,47 @@
 
 @layer base {
   :root {
-    --background: 0 0% 5%;
-    --foreground: 0 0% 95%;
+    /* Surface system - dark navy HUD */
+    --background: 228 25% 7%;
+    --foreground: 233 20% 90%;
 
-    --card: 0 0% 9%;
-    --card-foreground: 0 0% 95%;
+    --card: 230 18% 13%;
+    --card-foreground: 233 20% 90%;
 
-    --popover: 0 0% 9%;
-    --popover-foreground: 0 0% 95%;
+    --popover: 230 18% 13%;
+    --popover-foreground: 233 20% 90%;
 
-    --primary: 145 100% 45%;
-    --primary-foreground: 0 0% 5%;
+    /* Primary = Electric Blue */
+    --primary: 199 89% 48%;
+    --primary-foreground: 199 100% 15%;
 
-    --secondary: 0 0% 14%;
-    --secondary-foreground: 0 0% 80%;
+    /* Secondary = Vibrant Orange */
+    --secondary: 25 92% 55%;
+    --secondary-foreground: 25 100% 10%;
 
-    --muted: 0 0% 14%;
-    --muted-foreground: 0 0% 55%;
+    --muted: 228 16% 16%;
+    --muted-foreground: 213 18% 65%;
 
-    --accent: 145 100% 45%;
-    --accent-foreground: 0 0% 5%;
+    --accent: 199 89% 48%;
+    --accent-foreground: 199 100% 15%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 95%;
 
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
-    --ring: 145 100% 45%;
+    --border: 220 15% 20%;
+    --input: 228 16% 18%;
+    --ring: 199 89% 48%;
 
     --radius: 1rem;
 
-    --sidebar-background: 0 0% 7%;
-    --sidebar-foreground: 0 0% 95%;
-    --sidebar-primary: 145 100% 45%;
-    --sidebar-primary-foreground: 0 0% 5%;
-    --sidebar-accent: 0 0% 14%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 0 0% 18%;
-    --sidebar-ring: 145 100% 45%;
-
-    --font-heading: 'Space Grotesk', sans-serif;
-    --font-body: 'Inter', sans-serif;
+    --sidebar-background: 228 25% 7%;
+    --sidebar-foreground: 233 20% 90%;
+    --sidebar-primary: 199 89% 48%;
+    --sidebar-primary-foreground: 199 100% 15%;
+    --sidebar-accent: 228 16% 16%;
+    --sidebar-accent-foreground: 233 20% 90%;
+    --sidebar-border: 220 15% 20%;
+    --sidebar-ring: 199 89% 48%;
   }
 }
 
@@ -57,25 +57,46 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-body);
+    font-family: 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading);
+    font-family: 'Space Grotesk', sans-serif;
   }
 }
 
 @layer utilities {
-  .glow-primary {
-    box-shadow: 0 0 30px hsl(145 100% 45% / 0.3), 0 0 60px hsl(145 100% 45% / 0.1);
+  .snap-glow {
+    box-shadow: 0 0 40px 5px rgba(14, 165, 233, 0.3);
   }
 
-  .text-gradient-primary {
-    background: linear-gradient(135deg, hsl(145 100% 45%), hsl(145 80% 65%));
+  .text-gradient-hud {
+    background: linear-gradient(135deg, #0ea5e9 0%, #f97316 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
+
+  .bg-mesh-gradient {
+    background-color: #111319;
+    background-image: radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.15) 0px, transparent 50%),
+                      radial-gradient(at 100% 100%, rgba(236, 106, 6, 0.15) 0px, transparent 50%);
+  }
+
+  .gradient-ring {
+    background: conic-gradient(from 0deg, #0ea5e9 0%, #ec6a06 50%, #0ea5e9 100%);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #fff calc(100% - 3px));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #fff calc(100% - 3px));
+  }
+
+  .surface-dim { background-color: #111319; }
+  .surface-container { background-color: #1e1f26; }
+  .surface-container-low { background-color: #191b22; }
+  .surface-container-high { background-color: #282a30; }
+  .surface-container-highest { background-color: #33343b; }
+
+  .text-on-surface { color: #e2e2eb; }
+  .text-on-surface-variant { color: #bec8d2; }
 }

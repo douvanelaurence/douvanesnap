@@ -1,0 +1,262 @@
+import { useState, useRef, useCallback, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Camera, Upload, Barcode, Mic, SwitchCamera, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+import { useDailyLog } from "@/hooks/useDailyLog";
+import TopBar from "@/components/TopBar";
+import VoiceModal from "@/components/VoiceModal";
+import BarcodeScanner from "@/components/BarcodeScanner";
+
+export type InputMethod = "photo" | "barcode" | "voice";
+
+export interface NutritionData {
+  food_name: string;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  confidence: "high" | "medium" | "low";
+  notes: string;
+}
+
+const SnapScreen = () => {
+  const navigate = useNavigate();
+  const { totals, addMeal } = useDailyLog();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const [cameraActive, setCameraActive] = useState(false);
+  const [facingMode, setFacingMode] = useState<"environment" | "user">("environment");
+  const [showVoice, setShowVoice] = useState(false);
+  const [showBarcode, setShowBarcode] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setCameraActive(false);
+  }, []);
+
+  const startCamera = useCallback(async (facing: "environment" | "user") => {
+    stopCamera();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1280 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setCameraActive(true);
+    } catch {
+      toast.error("Camera access denied. Use upload instead.");
+    }
+  }, [stopCamera]);
+
+  useEffect(() => {
+    if (cameraActive && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [cameraActive]);
+
+  useEffect(() => () => stopCamera(), [stopCamera]);
+
+  const handleCapture = () => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    stopCamera();
+    analyzePhoto(dataUrl);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => analyzePhoto(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const analyzePhoto = async (imageData: string) => {
+    setIsAnalyzing(true);
+    navigate("/loading", { state: { imageUrl: imageData } });
+    try {
+      const { data, error } = await supabase.functions.invoke("analyze-food", {
+        body: { image: imageData },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      saveMeal(data, imageData);
+      navigate("/results", { state: { data, imageUrl: imageData, method: "photo" as InputMethod }, replace: true });
+    } catch (err: any) {
+      toast.error(err.message || "Failed to analyze food.");
+      navigate("/", { replace: true });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleBarcodeResult = (data: NutritionData) => {
+    saveMeal(data, "");
+    navigate("/results", { state: { data, imageUrl: "", method: "barcode" as InputMethod } });
+  };
+
+  const handleVoiceResult = (data: NutritionData) => {
+    saveMeal(data, "");
+    navigate("/results", { state: { data, imageUrl: "", method: "voice" as InputMethod } });
+  };
+
+  const saveMeal = (data: NutritionData, imageUrl: string) => {
+    addMeal.mutate({
+      food_name: data.food_name,
+      calories: data.calories,
+      protein_g: data.protein_g,
+      carbs_g: data.carbs_g,
+      fat_g: data.fat_g,
+      confidence: data.confidence,
+      notes: data.notes || "",
+      image_url: imageUrl,
+    });
+  };
+
+  // Camera active view
+  if (cameraActive) {
+    return (
+      <div className="fixed inset-0 bg-black flex flex-col z-50">
+        <video ref={videoRef} autoPlay playsInline muted className="flex-1 object-cover w-full" />
+        <canvas ref={canvasRef} className="hidden" />
+        <div className="absolute top-4 left-4 right-4 flex justify-between">
+          <button onClick={stopCamera} className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white">
+            <X className="w-5 h-5" />
+          </button>
+          <button onClick={() => { const next = facingMode === "environment" ? "user" : "environment"; setFacingMode(next); startCamera(next); }} className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white">
+            <SwitchCamera className="w-5 h-5" />
+          </button>
+        </div>
+        <div className="absolute bottom-8 left-0 right-0 flex justify-center">
+          <button onClick={handleCapture} className="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center active:scale-90 transition-transform">
+            <div className="w-16 h-16 rounded-full bg-white" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="min-h-screen pb-32"
+    >
+      <TopBar />
+      <main className="pt-24 pb-8 px-6 flex flex-col items-center">
+        {/* Dashboard stats grid */}
+        <div className="w-full grid grid-cols-2 gap-4 mb-12">
+          <div className="bg-hud-card p-5 rounded-2xl flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Today's Goal</span>
+            <div className="flex items-baseline gap-1">
+              <span className="text-2xl font-bold font-headline text-hud-text">{totals.calories.toLocaleString()}</span>
+              <span className="text-xs text-hud-text-dim font-label">kcal</span>
+            </div>
+            <div className="mt-2 w-full h-1 bg-hud-card-high rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-hud-blue to-hud-orange" style={{ width: `${Math.min((totals.calories / 2000) * 100, 100)}%` }} />
+            </div>
+          </div>
+          <div className="bg-hud-card p-5 rounded-2xl flex flex-col gap-1 relative overflow-hidden">
+            <div className="absolute -right-4 -top-4 opacity-10">
+              <Mic className="w-16 h-16 text-hud-orange" />
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Streak</span>
+            <div className="flex items-center gap-2">
+              <span className="text-2xl font-bold font-headline text-hud-text">🔥 0</span>
+            </div>
+            <span className="text-[10px] text-hud-orange font-medium">Keep it burning</span>
+          </div>
+        </div>
+
+        {/* Main HUD Snap button */}
+        <div className="flex-1 flex flex-col items-center justify-center w-full">
+          <div className="relative group">
+            <div className="absolute inset-0 bg-hud-blue/20 rounded-full blur-2xl animate-pulse-ring" />
+            <button
+              onClick={() => startCamera(facingMode)}
+              className="relative w-64 h-64 rounded-full bg-hud-card-low border-4 border-hud-blue snap-glow flex flex-col items-center justify-center transition-all duration-300 active:scale-95 overflow-hidden"
+            >
+              <div className="absolute inset-0 bg-gradient-to-br from-hud-blue/10 to-transparent opacity-50" />
+              <Camera className="w-16 h-16 text-hud-blue mb-2" />
+              <span className="text-4xl font-bold font-headline tracking-widest text-hud-text uppercase">SNAP</span>
+            </button>
+          </div>
+          <div className="mt-10 text-center">
+            <h2 className="text-lg font-semibold font-body text-hud-text">Capture Progress</h2>
+            <p className="text-sm text-hud-text-dim mt-1 font-body">Tap to analyze macros</p>
+          </div>
+        </div>
+
+        {/* Secondary input methods */}
+        <div className="w-full flex justify-center gap-4 mt-8">
+          <button
+            onClick={() => setShowBarcode(true)}
+            className="flex flex-col items-center gap-2 px-6 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95"
+          >
+            <Barcode className="w-6 h-6 text-hud-blue" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Barcode</span>
+          </button>
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="flex flex-col items-center gap-2 px-6 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95"
+          >
+            <Upload className="w-6 h-6 text-hud-blue" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Upload</span>
+          </button>
+          <button
+            onClick={() => setShowVoice(true)}
+            className="flex flex-col items-center gap-2 px-6 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95"
+          >
+            <Mic className="w-6 h-6 text-hud-orange" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Voice</span>
+          </button>
+        </div>
+
+        {/* Macro quick glance */}
+        <div className="w-full mt-8 grid grid-cols-3 gap-3">
+          <div className="bg-hud-card-low p-3 rounded-2xl flex flex-col items-center justify-center text-center">
+            <span className="text-[10px] font-bold uppercase text-hud-text-dim font-label mb-1">Protein</span>
+            <span className="text-sm font-bold font-headline text-hud-blue">{totals.protein.toFixed(0)}g</span>
+          </div>
+          <div className="bg-hud-card-low p-3 rounded-2xl flex flex-col items-center justify-center text-center">
+            <span className="text-[10px] font-bold uppercase text-hud-text-dim font-label mb-1">Carbs</span>
+            <span className="text-sm font-bold font-headline text-hud-orange">{totals.carbs.toFixed(0)}g</span>
+          </div>
+          <div className="bg-hud-card-low p-3 rounded-2xl flex flex-col items-center justify-center text-center">
+            <span className="text-[10px] font-bold uppercase text-hud-text-dim font-label mb-1">Fats</span>
+            <span className="text-sm font-bold font-headline text-hud-blue-light">{totals.fat.toFixed(0)}g</span>
+          </div>
+        </div>
+
+        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+      </main>
+
+      <AnimatePresence>
+        {showVoice && <VoiceModal onClose={() => setShowVoice(false)} onResult={handleVoiceResult} />}
+        {showBarcode && <BarcodeScanner onClose={() => setShowBarcode(false)} onResult={handleBarcodeResult} />}
+      </AnimatePresence>
+    </motion.div>
+  );
+};
+
+export default SnapScreen;

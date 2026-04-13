@@ -13,10 +13,11 @@ export default {
       },
     },
     fontFamily: {
-        heading: ['Space Grotesk', 'sans-serif'],
-        body: ['Inter', 'sans-serif'],
-      },
-      extend: {
+      headline: ["Space Grotesk", "sans-serif"],
+      body: ["Inter", "sans-serif"],
+      label: ["Inter", "sans-serif"],
+    },
+    extend: {
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -61,33 +62,44 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        // Design system specific
+        "hud-surface": "#111319",
+        "hud-card": "#1e1f26",
+        "hud-card-high": "#282a30",
+        "hud-card-low": "#191b22",
+        "hud-blue": "#0ea5e9",
+        "hud-blue-light": "#89ceff",
+        "hud-orange": "#f97316",
+        "hud-orange-light": "#ffb690",
+        "hud-text": "#e2e2eb",
+        "hud-text-dim": "#bec8d2",
+        "hud-outline": "#3e4850",
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        "2xl": "2rem",
+        "3xl": "3rem",
       },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+        "pulse-ring": {
+          "0%, 100%": { opacity: "0.3", transform: "scale(1)" },
+          "50%": { opacity: "0.6", transform: "scale(1.05)" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "pulse-ring": "pulse-ring 2s ease-in-out infinite",
       },
     },
   },
