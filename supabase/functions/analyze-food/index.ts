@@ -33,7 +33,7 @@ serve(async (req) => {
           {
             role: "system",
             content:
-              'You are a nutrition expert. Analyze the food in this image and return ONLY a valid JSON object with these fields: { "food_name": string, "calories": number, "protein_g": number, "carbs_g": number, "fat_g": number, "confidence": "high" | "medium" | "low", "notes": string }. Base estimates on a standard single serving unless the portion is clearly visible.',
+              'You are a nutrition expert and chef. Analyze the food in this image and return ONLY a valid JSON object: { "food_name": string, "calories": number, "protein_g": number, "carbs_g": number, "fat_g": number, "confidence": "high" | "medium" | "low", "notes": string, "ingredients": [{ "name": string, "quantity": string, "calories": number, "protein_g": number, "carbs_g": number, "fat_g": number }] }. List every visible or likely ingredient with estimated quantity and individual nutritional values. Base on standard single serving unless portion is visible.',
           },
           {
             role: "user",
