@@ -1,15 +1,17 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, Upload, Barcode, Mic, SwitchCamera, X } from "lucide-react";
+import { Camera, Upload, Barcode, Mic, SwitchCamera, X, BookOpen, UtensilsCrossed } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { useDailyLog } from "@/hooks/useDailyLog";
+import { useProfile } from "@/hooks/useProfile";
+import { useStreak } from "@/hooks/useStreak";
 import TopBar from "@/components/TopBar";
 import VoiceModal from "@/components/VoiceModal";
 import BarcodeScanner from "@/components/BarcodeScanner";
 
-export type InputMethod = "photo" | "barcode" | "voice";
+export type InputMethod = "photo" | "barcode" | "voice" | "recipe" | "menu";
 
 export interface NutritionData {
   food_name: string;
@@ -19,21 +21,30 @@ export interface NutritionData {
   fat_g: number;
   confidence: "high" | "medium" | "low";
   notes: string;
+  ingredients?: any[];
+  servings?: number;
+  calories_per_serving?: number;
+  // Menu-specific
+  dishes?: any[];
+  menu_name?: string;
 }
 
 const SnapScreen = () => {
   const navigate = useNavigate();
   const { totals, addMeal } = useDailyLog();
+  const { profile } = useProfile();
+  const { currentStreak } = useStreak();
+  const goal = profile?.daily_goal_kcal || 2000;
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraMode, setCameraMode] = useState<InputMethod>("photo");
   const [facingMode, setFacingMode] = useState<"environment" | "user">("environment");
   const [showVoice, setShowVoice] = useState(false);
   const [showBarcode, setShowBarcode] = useState(false);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -44,8 +55,9 @@ const SnapScreen = () => {
     setCameraActive(false);
   }, []);
 
-  const startCamera = useCallback(async (facing: "environment" | "user") => {
+  const startCamera = useCallback(async (facing: "environment" | "user", mode: InputMethod = "photo") => {
     stopCamera();
+    setCameraMode(mode);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1280 } },
@@ -78,48 +90,48 @@ const SnapScreen = () => {
     ctx.drawImage(video, 0, 0);
     const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
     stopCamera();
-    analyzePhoto(dataUrl);
+    analyzePhoto(dataUrl, cameraMode);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onloadend = () => analyzePhoto(reader.result as string);
+    reader.onloadend = () => analyzePhoto(reader.result as string, "photo");
     reader.readAsDataURL(file);
   };
 
-  const analyzePhoto = async (imageData: string) => {
-    setIsAnalyzing(true);
+  const analyzePhoto = async (imageData: string, method: InputMethod) => {
     navigate("/loading", { state: { imageUrl: imageData } });
     try {
-      const { data, error } = await supabase.functions.invoke("analyze-food", {
+      const fnName = method === "recipe" ? "analyze-recipe" : method === "menu" ? "analyze-menu" : "analyze-food";
+      const { data, error } = await supabase.functions.invoke(fnName, {
         body: { image: imageData },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      saveMeal(data, imageData);
-      navigate("/results", { state: { data, imageUrl: imageData, method: "photo" as InputMethod }, replace: true });
+      if (method !== "menu") {
+        saveMeal(data, imageData, method);
+      }
+      navigate("/results", { state: { data, imageUrl: imageData, method }, replace: true });
     } catch (err: any) {
       toast.error(err.message || "Failed to analyze food.");
       navigate("/", { replace: true });
-    } finally {
-      setIsAnalyzing(false);
     }
   };
 
   const handleBarcodeResult = (data: NutritionData) => {
-    saveMeal(data, "");
+    saveMeal(data, "", "barcode");
     navigate("/results", { state: { data, imageUrl: "", method: "barcode" as InputMethod } });
   };
 
   const handleVoiceResult = (data: NutritionData) => {
-    saveMeal(data, "");
+    saveMeal(data, "", "voice");
     navigate("/results", { state: { data, imageUrl: "", method: "voice" as InputMethod } });
   };
 
-  const saveMeal = (data: NutritionData, imageUrl: string) => {
+  const saveMeal = (data: NutritionData, imageUrl: string, method: InputMethod) => {
     addMeal.mutate({
       food_name: data.food_name,
       calories: data.calories,
@@ -129,20 +141,26 @@ const SnapScreen = () => {
       confidence: data.confidence,
       notes: data.notes || "",
       image_url: imageUrl,
+      input_method: method,
+      ingredients: data.ingredients || null,
     });
   };
 
   // Camera active view
   if (cameraActive) {
+    const modeLabels: Record<string, string> = { photo: "Food Photo", recipe: "Recipe Scan", menu: "Menu Scan" };
     return (
       <div className="fixed inset-0 bg-black flex flex-col z-50">
         <video ref={videoRef} autoPlay playsInline muted className="flex-1 object-cover w-full" />
         <canvas ref={canvasRef} className="hidden" />
-        <div className="absolute top-4 left-4 right-4 flex justify-between">
+        <div className="absolute top-4 left-4 right-4 flex justify-between items-center">
           <button onClick={stopCamera} className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white">
             <X className="w-5 h-5" />
           </button>
-          <button onClick={() => { const next = facingMode === "environment" ? "user" : "environment"; setFacingMode(next); startCamera(next); }} className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white">
+          <span className="px-3 py-1 rounded-full bg-black/40 backdrop-blur-sm text-white text-xs font-label font-bold uppercase tracking-wider">
+            {modeLabels[cameraMode] || "Photo"}
+          </span>
+          <button onClick={() => { const next = facingMode === "environment" ? "user" : "environment"; setFacingMode(next); startCamera(next, cameraMode); }} className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white">
             <SwitchCamera className="w-5 h-5" />
           </button>
         </div>
@@ -156,24 +174,19 @@ const SnapScreen = () => {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="min-h-screen pb-32"
-    >
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="min-h-screen pb-32">
       <TopBar />
       <main className="pt-24 pb-8 px-6 flex flex-col items-center">
-        {/* Dashboard stats grid */}
-        <div className="w-full grid grid-cols-2 gap-4 mb-12">
+        {/* Dashboard stats */}
+        <div className="w-full grid grid-cols-2 gap-4 mb-10">
           <div className="bg-hud-card p-5 rounded-2xl flex flex-col gap-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Today's Goal</span>
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-bold font-headline text-hud-text">{totals.calories.toLocaleString()}</span>
-              <span className="text-xs text-hud-text-dim font-label">kcal</span>
+              <span className="text-2xl font-bold font-headline text-hud-text">{Math.max(goal - totals.calories, 0).toLocaleString()}</span>
+              <span className="text-xs text-hud-text-dim font-label">kcal left</span>
             </div>
             <div className="mt-2 w-full h-1 bg-hud-card-high rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-hud-blue to-hud-orange" style={{ width: `${Math.min((totals.calories / 2000) * 100, 100)}%` }} />
+              <div className="h-full bg-gradient-to-r from-hud-blue to-hud-orange" style={{ width: `${Math.min((totals.calories / goal) * 100, 100)}%` }} />
             </div>
           </div>
           <div className="bg-hud-card p-5 rounded-2xl flex flex-col gap-1 relative overflow-hidden">
@@ -182,58 +195,61 @@ const SnapScreen = () => {
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Streak</span>
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold font-headline text-hud-text">🔥 0</span>
+              <span className="text-2xl font-bold font-headline text-hud-text">🔥 {currentStreak}</span>
             </div>
-            <span className="text-[10px] text-hud-orange font-medium">Keep it burning</span>
+            <span className="text-[10px] text-hud-orange font-medium">{currentStreak > 0 ? "Keep it burning" : "Start today!"}</span>
           </div>
         </div>
 
-        {/* Main HUD Snap button */}
-        <div className="flex-1 flex flex-col items-center justify-center w-full">
-          <div className="relative group">
-            <div className="absolute inset-0 bg-hud-blue/20 rounded-full blur-2xl animate-pulse-ring" />
-            <button
-              onClick={() => startCamera(facingMode)}
-              className="relative w-64 h-64 rounded-full bg-hud-card-low border-4 border-hud-blue snap-glow flex flex-col items-center justify-center transition-all duration-300 active:scale-95 overflow-hidden"
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-hud-blue/10 to-transparent opacity-50" />
-              <Camera className="w-16 h-16 text-hud-blue mb-2" />
-              <span className="text-4xl font-bold font-headline tracking-widest text-hud-text uppercase">SNAP</span>
-            </button>
-          </div>
-          <div className="mt-10 text-center">
-            <h2 className="text-lg font-semibold font-body text-hud-text">Capture Progress</h2>
-            <p className="text-sm text-hud-text-dim mt-1 font-body">Tap to analyze macros</p>
-          </div>
-        </div>
-
-        {/* Secondary input methods */}
-        <div className="w-full flex justify-center gap-4 mt-8">
+        {/* Main SNAP button */}
+        <div className="relative group mb-6">
+          <div className="absolute inset-0 bg-hud-blue/20 rounded-full blur-2xl animate-pulse-ring" />
           <button
-            onClick={() => setShowBarcode(true)}
-            className="flex flex-col items-center gap-2 px-6 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95"
+            onClick={() => startCamera(facingMode, "photo")}
+            className="relative w-52 h-52 rounded-full bg-hud-card-low border-4 border-hud-blue snap-glow flex flex-col items-center justify-center transition-all duration-300 active:scale-95 overflow-hidden"
           >
+            <div className="absolute inset-0 bg-gradient-to-br from-hud-blue/10 to-transparent opacity-50" />
+            <Camera className="w-14 h-14 text-hud-blue mb-2" />
+            <span className="text-3xl font-bold font-headline tracking-widest text-hud-text uppercase">SNAP</span>
+          </button>
+        </div>
+
+        <p className="text-sm text-hud-text-dim mb-6 font-body">Tap to analyze macros</p>
+
+        {/* 5 Input methods in grid */}
+        <div className="w-full grid grid-cols-3 gap-3 mb-6">
+          <button onClick={() => setShowBarcode(true)}
+            className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <Barcode className="w-6 h-6 text-hud-blue" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Barcode</span>
           </button>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="flex flex-col items-center gap-2 px-6 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95"
-          >
+          <button onClick={() => fileInputRef.current?.click()}
+            className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <Upload className="w-6 h-6 text-hud-blue" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Upload</span>
           </button>
-          <button
-            onClick={() => setShowVoice(true)}
-            className="flex flex-col items-center gap-2 px-6 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95"
-          >
+          <button onClick={() => setShowVoice(true)}
+            className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <Mic className="w-6 h-6 text-hud-orange" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Voice</span>
           </button>
         </div>
 
+        <div className="w-full grid grid-cols-2 gap-3 mb-8">
+          <button onClick={() => startCamera(facingMode, "recipe")}
+            className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
+            <BookOpen className="w-6 h-6 text-hud-blue" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Recipe</span>
+          </button>
+          <button onClick={() => startCamera(facingMode, "menu")}
+            className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
+            <UtensilsCrossed className="w-6 h-6 text-hud-orange" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Menu</span>
+          </button>
+        </div>
+
         {/* Macro quick glance */}
-        <div className="w-full mt-8 grid grid-cols-3 gap-3">
+        <div className="w-full grid grid-cols-3 gap-3">
           <div className="bg-hud-card-low p-3 rounded-2xl flex flex-col items-center justify-center text-center">
             <span className="text-[10px] font-bold uppercase text-hud-text-dim font-label mb-1">Protein</span>
             <span className="text-sm font-bold font-headline text-hud-blue">{totals.protein.toFixed(0)}g</span>
