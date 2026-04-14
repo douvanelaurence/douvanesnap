@@ -24,6 +24,8 @@ export type Database = {
           food_name: string
           id: string
           image_url: string | null
+          ingredients: Json | null
+          input_method: string | null
           notes: string | null
           protein_g: number
           session_id: string
@@ -38,6 +40,8 @@ export type Database = {
           food_name: string
           id?: string
           image_url?: string | null
+          ingredients?: Json | null
+          input_method?: string | null
           notes?: string | null
           protein_g?: number
           session_id: string
@@ -52,6 +56,8 @@ export type Database = {
           food_name?: string
           id?: string
           image_url?: string | null
+          ingredients?: Json | null
+          input_method?: string | null
           notes?: string | null
           protein_g?: number
           session_id?: string
@@ -61,27 +67,108 @@ export type Database = {
       }
       profiles: {
         Row: {
+          activity_level: string | null
+          age: number | null
           avatar_url: string | null
           created_at: string
+          daily_goal_kcal: number | null
           display_name: string | null
+          gender: string | null
+          goal: string | null
+          height_cm: number | null
           id: string
+          onboarding_completed: boolean | null
+          theme_bg_color: string | null
+          updated_at: string
+          user_id: string
+          weight_kg: number | null
+        }
+        Insert: {
+          activity_level?: string | null
+          age?: number | null
+          avatar_url?: string | null
+          created_at?: string
+          daily_goal_kcal?: number | null
+          display_name?: string | null
+          gender?: string | null
+          goal?: string | null
+          height_cm?: number | null
+          id?: string
+          onboarding_completed?: boolean | null
+          theme_bg_color?: string | null
+          updated_at?: string
+          user_id: string
+          weight_kg?: number | null
+        }
+        Update: {
+          activity_level?: string | null
+          age?: number | null
+          avatar_url?: string | null
+          created_at?: string
+          daily_goal_kcal?: number | null
+          display_name?: string | null
+          gender?: string | null
+          goal?: string | null
+          height_cm?: number | null
+          id?: string
+          onboarding_completed?: boolean | null
+          theme_bg_color?: string | null
+          updated_at?: string
+          user_id?: string
+          weight_kg?: number | null
+        }
+        Relationships: []
+      }
+      streaks: {
+        Row: {
+          created_at: string
+          current_streak: number
+          id: string
+          last_logged_date: string | null
+          longest_streak: number
           updated_at: string
           user_id: string
         }
         Insert: {
-          avatar_url?: string | null
           created_at?: string
-          display_name?: string | null
+          current_streak?: number
           id?: string
+          last_logged_date?: string | null
+          longest_streak?: number
           updated_at?: string
           user_id: string
         }
         Update: {
-          avatar_url?: string | null
           created_at?: string
-          display_name?: string | null
+          current_streak?: number
           id?: string
+          last_logged_date?: string | null
+          longest_streak?: number
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      water_logs: {
+        Row: {
+          created_at: string
+          glasses: number
+          id: string
+          logged_date: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          glasses?: number
+          id?: string
+          logged_date?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          glasses?: number
+          id?: string
+          logged_date?: string
           user_id?: string
         }
         Relationships: []
