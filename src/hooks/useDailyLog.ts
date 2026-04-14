@@ -12,6 +12,8 @@ export interface FoodLog {
   confidence: string;
   notes: string | null;
   image_url: string | null;
+  input_method: string | null;
+  ingredients: any;
   created_at: string;
 }
 
@@ -55,11 +57,26 @@ export function useDailyLog() {
       confidence: string;
       notes: string;
       image_url: string;
+      input_method?: string;
+      ingredients?: any;
     }) => {
       if (!userId) throw new Error("Not authenticated");
       const { error } = await supabase
         .from("food_logs")
-        .insert({ ...meal, user_id: userId, session_id: userId });
+        .insert({
+          food_name: meal.food_name,
+          calories: meal.calories,
+          protein_g: meal.protein_g,
+          carbs_g: meal.carbs_g,
+          fat_g: meal.fat_g,
+          confidence: meal.confidence,
+          notes: meal.notes,
+          image_url: meal.image_url,
+          input_method: meal.input_method || "photo",
+          ingredients: meal.ingredients || null,
+          user_id: userId,
+          session_id: userId,
+        } as any);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["daily-log"] }),
