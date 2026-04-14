@@ -1,4 +1,4 @@
-import { Camera, History, Flame } from "lucide-react";
+import { Camera, History, Flame, LayoutDashboard } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 interface TabDef {
@@ -11,6 +11,7 @@ interface TabDef {
 const tabs: TabDef[] = [
   { path: "/history", icon: History, label: "History" },
   { path: "/", icon: Camera, label: "Snap", primary: true },
+  { path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { path: "/streak", icon: Flame, label: "Streak" },
 ];
 
@@ -18,11 +19,11 @@ const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const hideOn = ["/login", "/signup", "/forgot-password", "/reset-password", "/loading", "/results", "/profile"];
+  const hideOn = ["/login", "/signup", "/forgot-password", "/reset-password", "/loading", "/results", "/profile", "/weekly-report", "/onboarding"];
   if (hideOn.includes(location.pathname)) return null;
 
   return (
-    <nav className="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-8 pt-4 bg-hud-card/80 backdrop-blur-xl z-50 rounded-t-[2rem] shadow-[0px_-10px_30px_rgba(0,0,0,0.5)]">
+    <nav className="fixed bottom-0 left-0 w-full flex justify-around items-center px-2 pb-8 pt-4 bg-hud-card/80 backdrop-blur-xl z-50 rounded-t-[2rem] shadow-[0px_-10px_30px_rgba(0,0,0,0.5)]">
       {tabs.map((tab) => {
         const isActive = location.pathname === tab.path;
         const Icon = tab.icon;
@@ -33,12 +34,12 @@ const BottomNav = () => {
           <button
             key={tab.path}
             onClick={() => navigate(tab.path)}
-            className={`flex flex-col items-center justify-center px-5 py-2.5 transition-all duration-200 active:scale-90 ${
+            className={`flex flex-col items-center justify-center px-4 py-2.5 transition-all duration-200 active:scale-90 ${
               isActive ? activeClass : inactiveClass
             }`}
           >
             <Icon className="w-5 h-5 mb-1" fill={isActive ? "currentColor" : "none"} />
-            <span className="font-label text-[10px] font-bold uppercase tracking-wider">
+            <span className="font-label text-[9px] font-bold uppercase tracking-wider">
               {tab.label}
             </span>
           </button>

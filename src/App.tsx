@@ -4,13 +4,19 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { useProfile } from "@/hooks/useProfile";
+import { useTheme } from "@/hooks/useTheme";
+import { useOfflineSync } from "@/hooks/useOfflineSync";
 import SnapScreen from "./pages/SnapScreen";
 import DashboardScreen from "./pages/DashboardScreen";
 import StreakScreen from "./pages/StreakScreen";
+import WeeklyReportScreen from "./pages/WeeklyReportScreen";
 import HistoryScreen from "@/components/HistoryScreen";
 import ProfileScreen from "@/components/ProfileScreen";
 import LoadingScreen from "@/components/LoadingScreen";
 import ResultsScreen from "@/components/ResultsScreen";
+import Onboarding from "@/components/Onboarding";
+import OfflineBanner from "@/components/OfflineBanner";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -34,17 +40,44 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
-const AppRoutes = () => {
+const OnboardingGate = ({ children }: { children: React.ReactNode }) => {
+  const { profile, isLoading } = useProfile();
+  if (isLoading) return null;
+  if (profile && !profile.onboarding_completed) {
+    return <Navigate to="/onboarding" replace />;
+  }
+  return <>{children}</>;
+};
+
+const OnboardingPage = () => {
+  const { profile, isLoading } = useProfile();
+  const navigate = (window as any).__navigate;
+  
+  if (isLoading) return null;
+  if (profile?.onboarding_completed) {
+    return <Navigate to="/" replace />;
+  }
+  return <Onboarding onComplete={() => window.location.href = "/"} />;
+};
+
+const AppContent = () => {
+  // Initialize theme
+  useTheme();
+  const { isOnline, pendingCount } = useOfflineSync();
+
   return (
     <>
+      {!isOnline && <OfflineBanner pendingCount={pendingCount} />}
       <Routes>
-        <Route path="/" element={<ProtectedRoute><SnapScreen /></ProtectedRoute>} />
-        <Route path="/dashboard" element={<ProtectedRoute><DashboardScreen /></ProtectedRoute>} />
-        <Route path="/history" element={<ProtectedRoute><HistoryScreen /></ProtectedRoute>} />
-        <Route path="/streak" element={<ProtectedRoute><StreakScreen /></ProtectedRoute>} />
+        <Route path="/" element={<ProtectedRoute><OnboardingGate><SnapScreen /></OnboardingGate></ProtectedRoute>} />
+        <Route path="/dashboard" element={<ProtectedRoute><OnboardingGate><DashboardScreen /></OnboardingGate></ProtectedRoute>} />
+        <Route path="/history" element={<ProtectedRoute><OnboardingGate><HistoryScreen /></OnboardingGate></ProtectedRoute>} />
+        <Route path="/streak" element={<ProtectedRoute><OnboardingGate><StreakScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfileScreen /></ProtectedRoute>} />
         <Route path="/loading" element={<ProtectedRoute><LoadingScreen /></ProtectedRoute>} />
         <Route path="/results" element={<ProtectedRoute><ResultsScreen /></ProtectedRoute>} />
+        <Route path="/weekly-report" element={<ProtectedRoute><WeeklyReportScreen /></ProtectedRoute>} />
+        <Route path="/onboarding" element={<ProtectedRoute><OnboardingPage /></ProtectedRoute>} />
         <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
         <Route path="/signup" element={<PublicRoute><Signup /></PublicRoute>} />
         <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
@@ -63,7 +96,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
-          <AppRoutes />
+          <AppContent />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
