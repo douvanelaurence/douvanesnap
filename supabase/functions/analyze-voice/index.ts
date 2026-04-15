@@ -39,7 +39,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { text } = await req.json();
+    const { text, correction } = await req.json();
     if (!text) {
       return new Response(JSON.stringify({ error: "No text provided" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -59,7 +59,9 @@ serve(async (req) => {
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: `I had: ${text}` },
+          { role: "user", content: correction
+            ? `The dish is "${correction}". It is a Cameroonian dish. Calculate accurate nutritional values for ${correction} with its typical traditional ingredients.`
+            : `I had: ${text}` },
         ],
       }),
     });
