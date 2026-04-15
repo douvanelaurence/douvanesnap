@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, Upload, Barcode, Mic, SwitchCamera, X, BookOpen, UtensilsCrossed } from "lucide-react";
+import { Camera, Upload, Barcode, Mic, SwitchCamera, X, BookOpen, UtensilsCrossed, Flag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -15,12 +15,14 @@ export type InputMethod = "photo" | "barcode" | "voice" | "recipe" | "menu";
 
 export interface NutritionData {
   food_name: string;
+  local_name?: string;
   calories: number;
   protein_g: number;
   carbs_g: number;
   fat_g: number;
   confidence: "high" | "medium" | "low";
   notes: string;
+  cuisine_type?: "cameroonian" | "african" | "international";
   ingredients?: any[];
   servings?: number;
   calories_per_serving?: number;
@@ -235,7 +237,7 @@ const SnapScreen = () => {
           </button>
         </div>
 
-        <div className="w-full grid grid-cols-2 gap-3 mb-8">
+        <div className="w-full grid grid-cols-3 gap-3 mb-8">
           <button onClick={() => startCamera(facingMode, "recipe")}
             className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <BookOpen className="w-6 h-6 text-hud-blue" />
@@ -245,6 +247,11 @@ const SnapScreen = () => {
             className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <UtensilsCrossed className="w-6 h-6 text-hud-orange" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Menu</span>
+          </button>
+          <button onClick={() => navigate("/local-foods")}
+            className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95 relative">
+            <span className="text-2xl">🇨🇲</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Local</span>
           </button>
         </div>
 
