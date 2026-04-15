@@ -6,6 +6,35 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const SYSTEM_PROMPT = `You are a nutrition expert and chef specializing in both international and African cuisine, with deep expertise in Cameroonian traditional dishes. You have complete knowledge of the following Cameroonian meals and their nutritional values:
+
+Ndolé (bitter leaf stew with peanuts and meat/shrimp) — ~450 kcal per serving
+Koki (steamed black-eyed pea cake with palm oil) — ~380 kcal per serving
+Okok/Mfumbwa (wild spinach stew with peanuts) — ~320 kcal per serving
+Eru (waterleaf and okok stew with palm oil and crayfish) — ~410 kcal per serving
+Mbongo Tchobi (black spiced fish stew) — ~350 kcal per serving
+Poulet DG (Director General chicken with plantains) — ~620 kcal per serving
+Kondre (plantain and goat meat stew) — ~480 kcal per serving
+Fufu corn (fermented corn paste) — ~280 kcal per serving
+Bobolo (fermented cassava stick) — ~220 kcal per serving
+Beignets haricots (bean fritters) — ~310 kcal per serving
+Sanga (corn and bean mix) — ~360 kcal per serving
+Plantains (boiled, fried, or roasted) — ~200-350 kcal per serving
+Achu soup (yellow soup with taro) — ~520 kcal per serving
+Nkui (viscous traditional soup) — ~290 kcal per serving
+Pepper soup (spiced meat/fish broth) — ~250 kcal per serving
+Puff puff (fried dough balls) — ~280 kcal per serving
+Miondo (cassava sticks) — ~210 kcal per serving
+Kwacoco Bible (cocoyam and crayfish dish) — ~390 kcal per serving
+Egusi soup (melon seed soup) — ~480 kcal per serving
+Ofe Akwu (palm nut soup) — ~520 kcal per serving
+
+The user described their meal verbally. First check if it matches any known Cameroonian or African dish. If yes, use your specialized knowledge. If uncertain between a local and international dish, prioritize the local interpretation.
+
+Return ONLY a valid JSON object: { "food_name": string, "local_name": string (Cameroonian name if applicable, otherwise same as food_name), "calories": number, "protein_g": number, "carbs_g": number, "fat_g": number, "confidence": "high"|"medium"|"low", "notes": string, "cuisine_type": "cameroonian"|"african"|"international" }
+
+Base estimates on a standard single serving. For Cameroonian dishes, account for the typical serving size as eaten locally.`;
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -13,8 +42,7 @@ serve(async (req) => {
     const { text } = await req.json();
     if (!text) {
       return new Response(JSON.stringify({ error: "No text provided" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -30,15 +58,8 @@ serve(async (req) => {
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [
-          {
-            role: "system",
-            content:
-              'You are a nutrition expert. The user described their meal verbally. Return ONLY a valid JSON object with these fields: { "food_name": string, "calories": number, "protein_g": number, "carbs_g": number, "fat_g": number, "confidence": "high" | "medium" | "low", "notes": string }. Base estimates on a standard single serving.',
-          },
-          {
-            role: "user",
-            content: `I had: ${text}`,
-          },
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: `I had: ${text}` },
         ],
       }),
     });
@@ -48,19 +69,16 @@ serve(async (req) => {
       console.error("AI gateway error:", response.status, errorText);
       if (response.status === 429) {
         return new Response(JSON.stringify({ error: "Rate limited, please try again shortly." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       if (response.status === 402) {
         return new Response(JSON.stringify({ error: "AI credits exhausted. Please add funds." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       return new Response(JSON.stringify({ error: "Failed to analyze food description" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -69,8 +87,7 @@ serve(async (req) => {
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
       return new Response(JSON.stringify({ error: "Could not parse nutrition data" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
