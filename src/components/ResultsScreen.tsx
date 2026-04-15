@@ -1,7 +1,9 @@
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
-import { RotateCcw, Share2, Plus } from "lucide-react";
+import { RotateCcw, Share2, Plus, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { useDailyLog } from "@/hooks/useDailyLog";
 import IngredientsBreakdown from "@/components/IngredientsBreakdown";
 import type { InputMethod, NutritionData } from "@/pages/SnapScreen";
@@ -24,16 +26,22 @@ const ResultsScreen = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { addMeal } = useDailyLog();
-  const state = location.state as { data: NutritionData; imageUrl: string; method: InputMethod } | null;
+  const locState = location.state as { data: NutritionData; imageUrl: string; method: InputMethod } | null;
 
-  if (!state) {
+  const [data, setData] = useState<NutritionData | null>(locState?.data ?? null);
+  const [showCorrection, setShowCorrection] = useState(false);
+  const [correctionName, setCorrectionName] = useState("");
+  const [isReanalyzing, setIsReanalyzing] = useState(false);
+
+  if (!locState || !data) {
     navigate("/");
     return null;
   }
 
-  const { data, imageUrl, method } = state;
+  const { imageUrl, method } = locState;
   const badge = methodBadges[method] || methodBadges.photo;
   const isMenu = method === "menu" && data.dishes;
+  const showFallbackBanner = data.confidence === "low" && data.cuisine_type !== "cameroonian" && !isMenu;
 
   const macros = [
     { label: "Protein", value: data.protein_g, color: "text-hud-orange" },
@@ -70,6 +78,30 @@ const ResultsScreen = () => {
     toast.success(`${dish.dish_name} added to log!`);
   };
 
+  const handleReanalyze = async () => {
+    if (!correctionName.trim()) return;
+    setIsReanalyzing(true);
+    try {
+      const fnName = imageUrl ? "analyze-food" : "analyze-voice";
+      const body = imageUrl
+        ? { image: imageUrl, correction: correctionName.trim() }
+        : { text: `The dish is ${correctionName.trim()}, a Cameroonian dish`, correction: correctionName.trim() };
+
+      const { data: newData, error } = await supabase.functions.invoke(fnName, { body });
+      if (error) throw error;
+      if (newData?.error) throw new Error(newData.error);
+
+      setData(newData as NutritionData);
+      setShowCorrection(false);
+      setCorrectionName("");
+      toast.success("Re-analyzed as Cameroonian dish! 🇨🇲");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to re-analyze");
+    } finally {
+      setIsReanalyzing(false);
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -103,6 +135,60 @@ const ResultsScreen = () => {
           <p className="text-sm text-hud-text-dim mt-1 font-body italic">{data.local_name}</p>
         )}
       </div>
+
+      {/* "Not recognized?" fallback banner */}
+      {showFallbackBanner && (
+        <AnimatePresence>
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            className="rounded-2xl overflow-hidden"
+          >
+            {!showCorrection ? (
+              <button
+                onClick={() => setShowCorrection(true)}
+                className="w-full bg-hud-orange/10 border border-hud-orange/20 p-4 rounded-2xl text-center active:scale-[0.98] transition-all"
+              >
+                <p className="text-sm font-headline font-bold text-hud-orange">
+                  Is this a Cameroonian dish? Tell us! 🇨🇲
+                </p>
+                <p className="text-xs text-hud-text-dim mt-1">Tap to correct the dish name for better accuracy</p>
+              </button>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="bg-hud-card border border-hud-orange/20 p-4 rounded-2xl space-y-3"
+              >
+                <p className="text-xs font-label font-bold text-hud-orange uppercase tracking-wider">
+                  🇨🇲 What's this dish called?
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={correctionName}
+                    onChange={(e) => setCorrectionName(e.target.value)}
+                    placeholder="e.g. Ndolé, Poulet DG, Eru..."
+                    className="flex-1 px-4 py-3 bg-hud-card-high rounded-xl text-sm text-hud-text placeholder:text-hud-text-dim font-body focus:outline-none focus:ring-2 focus:ring-hud-orange/50"
+                    disabled={isReanalyzing}
+                    onKeyDown={(e) => e.key === "Enter" && handleReanalyze()}
+                  />
+                  <button
+                    onClick={handleReanalyze}
+                    disabled={isReanalyzing || !correctionName.trim()}
+                    className="px-4 py-3 bg-hud-orange text-white rounded-xl font-bold text-sm active:scale-95 transition-all disabled:opacity-50 flex items-center gap-1"
+                  >
+                    {isReanalyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                  </button>
+                </div>
+                <button onClick={() => setShowCorrection(false)} className="text-xs text-hud-text-dim hover:text-hud-text">
+                  Cancel
+                </button>
+              </motion.div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      )}
 
       {/* Menu dishes view */}
       {isMenu ? (
@@ -141,6 +227,7 @@ const ResultsScreen = () => {
           {/* Calories */}
           <div className="text-center">
             <motion.p
+              key={data.calories}
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.2, type: "spring" }}
