@@ -44,7 +44,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { image } = await req.json();
+    const { image, correction } = await req.json();
     if (!image) {
       return new Response(JSON.stringify({ error: "No image provided" }), {
         status: 400,
@@ -54,6 +54,15 @@ serve(async (req) => {
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+
+    const userContent: any[] = [
+      { type: "image_url", image_url: { url: image } },
+    ];
+    if (correction) {
+      userContent.push({ type: "text", text: `The dish in this image is "${correction}". It is a Cameroonian dish. Calculate accurate nutritional values for ${correction} with its typical traditional ingredients. Prioritize Cameroonian cuisine knowledge.` });
+    } else {
+      userContent.push({ type: "text", text: "Analyze this food image and provide nutrition information as JSON." });
+    }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -65,13 +74,7 @@ serve(async (req) => {
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: [
-              { type: "image_url", image_url: { url: image } },
-              { type: "text", text: "Analyze this food image and provide nutrition information as JSON." },
-            ],
-          },
+          { role: "user", content: userContent },
         ],
       }),
     });
