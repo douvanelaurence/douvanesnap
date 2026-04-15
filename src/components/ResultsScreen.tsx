@@ -14,6 +14,12 @@ const methodBadges: Record<InputMethod, { icon: string; label: string }> = {
   menu: { icon: "🍽️", label: "Menu" },
 };
 
+const cuisineBadges: Record<string, { icon: string; label: string; color: string }> = {
+  cameroonian: { icon: "🇨🇲", label: "Camerounais", color: "bg-hud-orange/10 text-hud-orange" },
+  african: { icon: "🌍", label: "Africain", color: "bg-green-500/10 text-green-400" },
+  international: { icon: "🌍", label: "International", color: "bg-hud-blue/10 text-hud-blue" },
+};
+
 const ResultsScreen = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -71,11 +77,16 @@ const ResultsScreen = () => {
       exit={{ opacity: 0 }}
       className="min-h-screen px-6 py-8 pb-32 flex flex-col gap-5"
     >
-      {/* Input method badge */}
-      <div className="flex justify-center">
+      {/* Input method + cuisine badges */}
+      <div className="flex justify-center gap-2 flex-wrap">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-hud-card text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider">
           {badge.icon} {badge.label}
         </span>
+        {data.cuisine_type && cuisineBadges[data.cuisine_type] && (
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-label font-bold uppercase tracking-wider ${cuisineBadges[data.cuisine_type].color}`}>
+            {cuisineBadges[data.cuisine_type].icon} {cuisineBadges[data.cuisine_type].label}
+          </span>
+        )}
       </div>
 
       {/* Food image */}
@@ -86,7 +97,12 @@ const ResultsScreen = () => {
       )}
 
       {/* Food name */}
-      <h2 className="font-headline font-bold text-2xl text-hud-text text-center">{data.food_name}</h2>
+      <div className="text-center">
+        <h2 className="font-headline font-bold text-2xl text-hud-text">{data.food_name}</h2>
+        {data.local_name && data.local_name !== data.food_name && (
+          <p className="text-sm text-hud-text-dim mt-1 font-body italic">{data.local_name}</p>
+        )}
+      </div>
 
       {/* Menu dishes view */}
       {isMenu ? (

@@ -8,6 +8,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useTheme } from "@/hooks/useTheme";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import SnapScreen from "./pages/SnapScreen";
+import LocalFoodsScreen from "./pages/LocalFoodsScreen";
 import DashboardScreen from "./pages/DashboardScreen";
 import StreakScreen from "./pages/StreakScreen";
 import WeeklyReportScreen from "./pages/WeeklyReportScreen";
@@ -70,6 +71,7 @@ const AppContent = () => {
       {!isOnline && <OfflineBanner pendingCount={pendingCount} />}
       <Routes>
         <Route path="/" element={<ProtectedRoute><OnboardingGate><SnapScreen /></OnboardingGate></ProtectedRoute>} />
+        <Route path="/local-foods" element={<ProtectedRoute><OnboardingGate><LocalFoodsScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/dashboard" element={<ProtectedRoute><OnboardingGate><DashboardScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><OnboardingGate><HistoryScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/streak" element={<ProtectedRoute><OnboardingGate><StreakScreen /></OnboardingGate></ProtectedRoute>} />
