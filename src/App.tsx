@@ -89,6 +89,8 @@ const AppContent = () => {
         <Route path="*" element={<NotFound />} />
       </Routes>
       <BottomNav />
+      <InstallPrompt />
+      <SplashScreen />
     </>
   );
 };
