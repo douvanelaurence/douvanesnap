@@ -55,6 +55,7 @@ const SnapScreen = () => {
     }
     if (videoRef.current) videoRef.current.srcObject = null;
     setCameraActive(false);
+    document.dispatchEvent(new CustomEvent("davesnap-camera", { detail: false }));
   }, []);
 
   const startCamera = useCallback(async (facing: "environment" | "user", mode: InputMethod = "photo") => {
