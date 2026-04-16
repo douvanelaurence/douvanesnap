@@ -68,6 +68,7 @@ const SnapScreen = () => {
       });
       streamRef.current = stream;
       setCameraActive(true);
+      document.dispatchEvent(new CustomEvent("davesnap-camera", { detail: true }));
     } catch {
       toast.error("Camera access denied. Use upload instead.");
     }
