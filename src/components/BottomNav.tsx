@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Camera, History, Flame, LayoutDashboard } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -18,9 +19,16 @@ const tabs: TabDef[] = [
 const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [cameraActive, setCameraActive] = useState(false);
+
+  useEffect(() => {
+    const handler = (e: Event) => setCameraActive((e as CustomEvent).detail);
+    document.addEventListener("davesnap-camera", handler);
+    return () => document.removeEventListener("davesnap-camera", handler);
+  }, []);
 
   const hideOn = ["/login", "/signup", "/forgot-password", "/reset-password", "/loading", "/results", "/profile", "/weekly-report", "/onboarding"];
-  if (hideOn.includes(location.pathname)) return null;
+  if (cameraActive || hideOn.includes(location.pathname)) return null;
 
   return (
     <nav className="fixed bottom-0 left-0 w-full flex justify-around items-center px-2 pb-8 pt-4 bg-hud-card/80 backdrop-blur-xl z-50 rounded-t-[2rem] shadow-[0px_-10px_30px_rgba(0,0,0,0.5)]">
