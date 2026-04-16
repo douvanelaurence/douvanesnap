@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, Upload, Barcode, Mic, SwitchCamera, X, BookOpen, UtensilsCrossed, Flag } from "lucide-react";
+import { Camera, Upload, Barcode, Mic, SwitchCamera, ArrowLeft, BookOpen, UtensilsCrossed, FolderOpen } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
