@@ -154,26 +154,41 @@ const SnapScreen = () => {
   if (cameraActive) {
     const modeLabels: Record<string, string> = { photo: "Food Photo", recipe: "Recipe Scan", menu: "Menu Scan" };
     return (
-      <div className="fixed inset-0 bg-black flex flex-col z-50">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.3 }}
+        className="fixed inset-0 bg-black flex flex-col z-50"
+      >
         <video ref={videoRef} autoPlay playsInline muted className="flex-1 object-cover w-full" />
         <canvas ref={canvasRef} className="hidden" />
-        <div className="absolute top-4 left-4 right-4 flex justify-between items-center">
-          <button onClick={stopCamera} className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white">
-            <X className="w-5 h-5" />
+
+        {/* Top bar: back, label, flip */}
+        <div className="absolute top-5 left-5 right-5 flex justify-between items-center z-[9999]">
+          <button onClick={stopCamera} className="w-11 h-11 rounded-full bg-black/60 flex items-center justify-center text-white active:scale-90 transition-transform">
+            <ArrowLeft className="w-5 h-5" />
           </button>
-          <span className="px-3 py-1 rounded-full bg-black/40 backdrop-blur-sm text-white text-xs font-label font-bold uppercase tracking-wider">
+          <span className="px-3 py-1 rounded-full bg-black/60 text-white text-xs font-label font-bold uppercase tracking-wider">
             {modeLabels[cameraMode] || "Photo"}
           </span>
-          <button onClick={() => { const next = facingMode === "environment" ? "user" : "environment"; setFacingMode(next); startCamera(next, cameraMode); }} className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white">
+          <button onClick={() => { const next = facingMode === "environment" ? "user" : "environment"; setFacingMode(next); startCamera(next, cameraMode); }} className="w-11 h-11 rounded-full bg-black/60 flex items-center justify-center text-white active:scale-90 transition-transform">
             <SwitchCamera className="w-5 h-5" />
           </button>
         </div>
-        <div className="absolute bottom-8 left-0 right-0 flex justify-center">
-          <button onClick={handleCapture} className="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center active:scale-90 transition-transform">
-            <div className="w-16 h-16 rounded-full bg-white" />
+
+        {/* Bottom bar: gallery + capture */}
+        <div className="absolute bottom-8 left-0 right-0 flex items-center justify-center z-[9999]">
+          <button onClick={() => fileInputRef.current?.click()} className="absolute left-6 w-11 h-11 rounded-full bg-black/60 flex items-center justify-center text-white active:scale-90 transition-transform">
+            <FolderOpen className="w-5 h-5" />
+          </button>
+          <button onClick={handleCapture} className="w-[72px] h-[72px] rounded-full border-4 border-white flex items-center justify-center active:scale-90 transition-transform">
+            <div className="w-[60px] h-[60px] rounded-full bg-white" />
           </button>
         </div>
-      </div>
+
+        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+      </motion.div>
     );
   }
 
