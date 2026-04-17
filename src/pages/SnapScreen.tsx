@@ -49,6 +49,9 @@ const SnapScreen = () => {
   const [showBarcode, setShowBarcode] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
   const [torchSupported, setTorchSupported] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [zoomRange, setZoomRange] = useState<{ min: number; max: number; step: number } | null>(null);
+  const pinchRef = useRef<{ startDist: number; startZoom: number } | null>(null);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -59,8 +62,22 @@ const SnapScreen = () => {
     setCameraActive(false);
     setTorchOn(false);
     setTorchSupported(false);
+    setZoom(1);
+    setZoomRange(null);
     document.dispatchEvent(new CustomEvent("davesnap-camera", { detail: false }));
   }, []);
+
+  const applyZoom = useCallback(async (value: number) => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    if (!track || !zoomRange) return;
+    const clamped = Math.min(zoomRange.max, Math.max(zoomRange.min, value));
+    try {
+      await track.applyConstraints({ advanced: [{ zoom: clamped } as any] });
+      setZoom(clamped);
+    } catch {
+      // ignore
+    }
+  }, [zoomRange]);
 
   const toggleTorch = useCallback(async () => {
     const track = streamRef.current?.getVideoTracks()[0];
@@ -87,6 +104,13 @@ const SnapScreen = () => {
       const caps = (track?.getCapabilities?.() ?? {}) as any;
       setTorchSupported(!!caps.torch && facing === "environment");
       setTorchOn(false);
+      if (caps.zoom && typeof caps.zoom.min === "number" && typeof caps.zoom.max === "number" && caps.zoom.max > caps.zoom.min) {
+        setZoomRange({ min: caps.zoom.min, max: caps.zoom.max, step: caps.zoom.step || 0.1 });
+        setZoom(caps.zoom.min);
+      } else {
+        setZoomRange(null);
+        setZoom(1);
+      }
       setCameraActive(true);
       document.dispatchEvent(new CustomEvent("davesnap-camera", { detail: true }));
     } catch {
@@ -181,8 +205,51 @@ const SnapScreen = () => {
         transition={{ duration: 0.3 }}
         className="fixed inset-0 bg-black flex flex-col z-50"
       >
-        <video ref={videoRef} autoPlay playsInline muted className="flex-1 object-cover w-full" />
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className="flex-1 object-cover w-full touch-none"
+          onTouchStart={(e) => {
+            if (e.touches.length === 2 && zoomRange) {
+              const dx = e.touches[0].clientX - e.touches[1].clientX;
+              const dy = e.touches[0].clientY - e.touches[1].clientY;
+              pinchRef.current = { startDist: Math.hypot(dx, dy), startZoom: zoom };
+            }
+          }}
+          onTouchMove={(e) => {
+            if (e.touches.length === 2 && pinchRef.current && zoomRange) {
+              const dx = e.touches[0].clientX - e.touches[1].clientX;
+              const dy = e.touches[0].clientY - e.touches[1].clientY;
+              const dist = Math.hypot(dx, dy);
+              const ratio = dist / pinchRef.current.startDist;
+              const range = zoomRange.max - zoomRange.min;
+              const next = pinchRef.current.startZoom + (ratio - 1) * range;
+              applyZoom(next);
+            }
+          }}
+          onTouchEnd={(e) => { if (e.touches.length < 2) pinchRef.current = null; }}
+        />
         <canvas ref={canvasRef} className="hidden" />
+
+        {/* Zoom slider (right side, vertical) */}
+        {zoomRange && (
+          <div className="absolute right-5 top-1/2 -translate-y-1/2 z-[9999] flex flex-col items-center gap-2 bg-black/60 rounded-full px-2 py-4">
+            <span className="text-white text-[10px] font-label font-bold">{zoom.toFixed(1)}×</span>
+            <input
+              type="range"
+              min={zoomRange.min}
+              max={zoomRange.max}
+              step={zoomRange.step}
+              value={zoom}
+              onChange={(e) => applyZoom(parseFloat(e.target.value))}
+              className="h-32 w-1 appearance-none bg-white/30 rounded-full accent-hud-blue"
+              style={{ writingMode: "vertical-lr" as any, WebkitAppearance: "slider-vertical" as any }}
+            />
+            <span className="text-white text-[10px] font-label">{zoomRange.min.toFixed(1)}×</span>
+          </div>
+        )}
 
         {/* Top bar: back, label, flip */}
         <div className="absolute top-5 left-5 right-5 flex justify-between items-center z-[9999]">
