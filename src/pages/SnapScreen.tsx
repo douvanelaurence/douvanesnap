@@ -49,6 +49,9 @@ const SnapScreen = () => {
   const [showBarcode, setShowBarcode] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
   const [torchSupported, setTorchSupported] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [zoomRange, setZoomRange] = useState<{ min: number; max: number; step: number } | null>(null);
+  const pinchRef = useRef<{ startDist: number; startZoom: number } | null>(null);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
