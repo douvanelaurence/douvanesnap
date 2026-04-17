@@ -104,6 +104,13 @@ const SnapScreen = () => {
       const caps = (track?.getCapabilities?.() ?? {}) as any;
       setTorchSupported(!!caps.torch && facing === "environment");
       setTorchOn(false);
+      if (caps.zoom && typeof caps.zoom.min === "number" && typeof caps.zoom.max === "number" && caps.zoom.max > caps.zoom.min) {
+        setZoomRange({ min: caps.zoom.min, max: caps.zoom.max, step: caps.zoom.step || 0.1 });
+        setZoom(caps.zoom.min);
+      } else {
+        setZoomRange(null);
+        setZoom(1);
+      }
       setCameraActive(true);
       document.dispatchEvent(new CustomEvent("davesnap-camera", { detail: true }));
     } catch {
