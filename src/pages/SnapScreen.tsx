@@ -62,8 +62,22 @@ const SnapScreen = () => {
     setCameraActive(false);
     setTorchOn(false);
     setTorchSupported(false);
+    setZoom(1);
+    setZoomRange(null);
     document.dispatchEvent(new CustomEvent("davesnap-camera", { detail: false }));
   }, []);
+
+  const applyZoom = useCallback(async (value: number) => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    if (!track || !zoomRange) return;
+    const clamped = Math.min(zoomRange.max, Math.max(zoomRange.min, value));
+    try {
+      await track.applyConstraints({ advanced: [{ zoom: clamped } as any] });
+      setZoom(clamped);
+    } catch {
+      // ignore
+    }
+  }, [zoomRange]);
 
   const toggleTorch = useCallback(async () => {
     const track = streamRef.current?.getVideoTracks()[0];
