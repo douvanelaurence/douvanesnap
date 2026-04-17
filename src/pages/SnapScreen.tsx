@@ -205,8 +205,51 @@ const SnapScreen = () => {
         transition={{ duration: 0.3 }}
         className="fixed inset-0 bg-black flex flex-col z-50"
       >
-        <video ref={videoRef} autoPlay playsInline muted className="flex-1 object-cover w-full" />
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className="flex-1 object-cover w-full touch-none"
+          onTouchStart={(e) => {
+            if (e.touches.length === 2 && zoomRange) {
+              const dx = e.touches[0].clientX - e.touches[1].clientX;
+              const dy = e.touches[0].clientY - e.touches[1].clientY;
+              pinchRef.current = { startDist: Math.hypot(dx, dy), startZoom: zoom };
+            }
+          }}
+          onTouchMove={(e) => {
+            if (e.touches.length === 2 && pinchRef.current && zoomRange) {
+              const dx = e.touches[0].clientX - e.touches[1].clientX;
+              const dy = e.touches[0].clientY - e.touches[1].clientY;
+              const dist = Math.hypot(dx, dy);
+              const ratio = dist / pinchRef.current.startDist;
+              const range = zoomRange.max - zoomRange.min;
+              const next = pinchRef.current.startZoom + (ratio - 1) * range;
+              applyZoom(next);
+            }
+          }}
+          onTouchEnd={(e) => { if (e.touches.length < 2) pinchRef.current = null; }}
+        />
         <canvas ref={canvasRef} className="hidden" />
+
+        {/* Zoom slider (right side, vertical) */}
+        {zoomRange && (
+          <div className="absolute right-5 top-1/2 -translate-y-1/2 z-[9999] flex flex-col items-center gap-2 bg-black/60 rounded-full px-2 py-4">
+            <span className="text-white text-[10px] font-label font-bold">{zoom.toFixed(1)}×</span>
+            <input
+              type="range"
+              min={zoomRange.min}
+              max={zoomRange.max}
+              step={zoomRange.step}
+              value={zoom}
+              onChange={(e) => applyZoom(parseFloat(e.target.value))}
+              className="h-32 w-1 appearance-none bg-white/30 rounded-full accent-hud-blue"
+              style={{ writingMode: "vertical-lr" as any, WebkitAppearance: "slider-vertical" as any }}
+            />
+            <span className="text-white text-[10px] font-label">{zoomRange.min.toFixed(1)}×</span>
+          </div>
+        )}
 
         {/* Top bar: back, label, flip */}
         <div className="absolute top-5 left-5 right-5 flex justify-between items-center z-[9999]">
