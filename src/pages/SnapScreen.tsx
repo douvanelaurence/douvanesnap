@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, Upload, Barcode, Mic, SwitchCamera, ArrowLeft, BookOpen, UtensilsCrossed, FolderOpen } from "lucide-react";
+import { Camera, Upload, Barcode, Mic, SwitchCamera, ArrowLeft, BookOpen, UtensilsCrossed, FolderOpen, Zap, ZapOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -47,6 +47,8 @@ const SnapScreen = () => {
   const [facingMode, setFacingMode] = useState<"environment" | "user">("environment");
   const [showVoice, setShowVoice] = useState(false);
   const [showBarcode, setShowBarcode] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const [torchSupported, setTorchSupported] = useState(false);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -55,8 +57,22 @@ const SnapScreen = () => {
     }
     if (videoRef.current) videoRef.current.srcObject = null;
     setCameraActive(false);
+    setTorchOn(false);
+    setTorchSupported(false);
     document.dispatchEvent(new CustomEvent("davesnap-camera", { detail: false }));
   }, []);
+
+  const toggleTorch = useCallback(async () => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    if (!track) return;
+    try {
+      const next = !torchOn;
+      await track.applyConstraints({ advanced: [{ torch: next } as any] });
+      setTorchOn(next);
+    } catch {
+      toast.error("Flash not available on this device.");
+    }
+  }, [torchOn]);
 
   const startCamera = useCallback(async (facing: "environment" | "user", mode: InputMethod = "photo") => {
     stopCamera();
@@ -67,6 +83,10 @@ const SnapScreen = () => {
         audio: false,
       });
       streamRef.current = stream;
+      const track = stream.getVideoTracks()[0];
+      const caps = (track?.getCapabilities?.() ?? {}) as any;
+      setTorchSupported(!!caps.torch && facing === "environment");
+      setTorchOn(false);
       setCameraActive(true);
       document.dispatchEvent(new CustomEvent("davesnap-camera", { detail: true }));
     } catch {
@@ -185,6 +205,15 @@ const SnapScreen = () => {
           <button onClick={handleCapture} className="w-[72px] h-[72px] rounded-full border-4 border-white flex items-center justify-center active:scale-90 transition-transform">
             <div className="w-[60px] h-[60px] rounded-full bg-white" />
           </button>
+          {torchSupported && (
+            <button
+              onClick={toggleTorch}
+              className={`absolute right-6 w-11 h-11 rounded-full flex items-center justify-center active:scale-90 transition-all ${torchOn ? "bg-hud-orange text-black" : "bg-black/60 text-white"}`}
+              aria-label="Toggle flash"
+            >
+              {torchOn ? <Zap className="w-5 h-5" /> : <ZapOff className="w-5 h-5" />}
+            </button>
+          )}
         </div>
 
         <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
