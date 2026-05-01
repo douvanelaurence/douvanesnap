@@ -4,6 +4,7 @@ import { ChevronRight, ChevronLeft } from "lucide-react";
 import { calculateDailyGoal } from "@/lib/mifflin";
 import { useProfile } from "@/hooks/useProfile";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
 
 interface OnboardingProps {
   onComplete: () => void;
