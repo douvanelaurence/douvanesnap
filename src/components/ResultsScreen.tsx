@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useDailyLog } from "@/hooks/useDailyLog";
 import IngredientsBreakdown from "@/components/IngredientsBreakdown";
 import type { InputMethod, NutritionData } from "@/pages/SnapScreen";
+import { trackEvent } from "@/lib/analytics";
 
 const methodBadges: Record<InputMethod, { icon: string; label: string }> = {
   photo: { icon: "📸", label: "Photo" },
