@@ -4,6 +4,7 @@ import { ChevronRight, ChevronLeft } from "lucide-react";
 import { calculateDailyGoal } from "@/lib/mifflin";
 import { useProfile } from "@/hooks/useProfile";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
 
 interface OnboardingProps {
   onComplete: () => void;
@@ -44,6 +45,7 @@ const Onboarding = ({ onComplete }: OnboardingProps) => {
         onboarding_completed: true,
       });
       toast.success(`Daily goal set to ${kcal} kcal!`);
+      trackEvent("onboarding_complete", { daily_goal_kcal: kcal, goal });
       onComplete();
     } catch {
       toast.error("Failed to save. Please try again.");

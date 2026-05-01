@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useDailyLog } from "@/hooks/useDailyLog";
 import IngredientsBreakdown from "@/components/IngredientsBreakdown";
 import type { InputMethod, NutritionData } from "@/pages/SnapScreen";
+import { trackEvent } from "@/lib/analytics";
 
 const methodBadges: Record<InputMethod, { icon: string; label: string }> = {
   photo: { icon: "📸", label: "Photo" },
@@ -56,6 +57,7 @@ const ResultsScreen = () => {
           title: `DaveSnap — ${data.food_name}`,
           text: `${data.food_name}: ${data.calories} kcal | ${data.protein_g}g P, ${data.carbs_g}g C, ${data.fat_g}g F 📸 via DaveSnap`,
         });
+        trackEvent("meal_shared", { food_name: data.food_name, calories: data.calories });
       } catch { /* cancelled */ }
     } else {
       toast.info("Share not supported on this device");

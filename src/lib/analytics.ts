@@ -6,7 +6,9 @@ type GtagEvent =
   | "meal_logged"
   | "premium_upgrade"
   | "barcode_scanned"
-  | "voice_used";
+  | "voice_used"
+  | "onboarding_complete"
+  | "meal_shared";
 
 declare global {
   interface Window {
