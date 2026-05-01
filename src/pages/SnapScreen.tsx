@@ -10,6 +10,7 @@ import { useStreak } from "@/hooks/useStreak";
 import TopBar from "@/components/TopBar";
 import VoiceModal from "@/components/VoiceModal";
 import BarcodeScanner from "@/components/BarcodeScanner";
+import { trackEvent } from "@/lib/analytics";
 
 export type InputMethod = "photo" | "barcode" | "voice" | "recipe" | "menu";
 
@@ -138,6 +139,7 @@ const SnapScreen = () => {
     ctx.drawImage(video, 0, 0);
     const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
     stopCamera();
+    trackEvent("snap_taken", { mode: cameraMode });
     analyzePhoto(dataUrl, cameraMode);
   };
 
@@ -180,6 +182,12 @@ const SnapScreen = () => {
   };
 
   const saveMeal = (data: NutritionData, imageUrl: string, method: InputMethod) => {
+    trackEvent("meal_logged", {
+      method,
+      food_name: data.food_name,
+      calories: data.calories,
+      cuisine_type: data.cuisine_type,
+    });
     addMeal.mutate({
       food_name: data.food_name,
       calories: data.calories,

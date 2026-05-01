@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import type { NutritionData } from "@/pages/SnapScreen";
+import { trackEvent } from "@/lib/analytics";
 
 interface BarcodeScannerProps {
   onClose: () => void;
@@ -48,6 +49,7 @@ const BarcodeScanner = ({ onClose, onResult }: BarcodeScannerProps) => {
 
   const lookupBarcode = async (barcode: string) => {
     setIsLoading(true);
+    trackEvent("barcode_scanned", { barcode });
     try {
       const resp = await fetch(`https://world.openfoodfacts.org/api/v0/product/${barcode}.json`);
       const json = await resp.json();
