@@ -57,6 +57,7 @@ const ResultsScreen = () => {
           title: `DaveSnap — ${data.food_name}`,
           text: `${data.food_name}: ${data.calories} kcal | ${data.protein_g}g P, ${data.carbs_g}g C, ${data.fat_g}g F 📸 via DaveSnap`,
         });
+        trackEvent("meal_shared", { food_name: data.food_name, calories: data.calories });
       } catch { /* cancelled */ }
     } else {
       toast.info("Share not supported on this device");
