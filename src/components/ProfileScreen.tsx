@@ -10,6 +10,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { calculateDailyGoal } from "@/lib/mifflin";
 import { exportCSV, exportPDF } from "@/lib/exports";
 import ThemeCustomizer from "@/components/ThemeCustomizer";
+import NotificationSettings from "@/components/NotificationSettings";
 
 const ProfileScreen = () => {
   const { user, signOut } = useAuth();
@@ -224,6 +225,11 @@ const ProfileScreen = () => {
             </p>
           </div>
         )}
+
+        {/* Notifications */}
+        <div className="w-full">
+          <NotificationSettings />
+        </div>
 
         {/* Theme */}
         <div className="w-full">
