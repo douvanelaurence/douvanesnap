@@ -242,18 +242,80 @@ const ResultsScreen = () => {
         </div>
       ) : (
         <>
-          {/* Calories */}
+          {/* Calories (editable) */}
           <div className="text-center">
-            <motion.p
-              key={data.calories}
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.2, type: "spring" }}
-              className="text-7xl font-headline font-bold text-gradient-hud"
-            >
-              {data.calories}
-            </motion.p>
+            {editingCalories ? (
+              <div className="flex items-center justify-center gap-2">
+                <input
+                  type="number"
+                  autoFocus
+                  defaultValue={adjusted.calories}
+                  onBlur={(e) => {
+                    const v = parseInt(e.target.value);
+                    if (!isNaN(v) && v > 0) setCalorieOverride(v);
+                    setEditingCalories(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                  }}
+                  className="w-40 text-center text-6xl font-headline font-bold bg-hud-card-high text-hud-text rounded-2xl outline-none focus:ring-2 focus:ring-hud-blue/50 px-2"
+                />
+                <button
+                  onClick={() => setEditingCalories(false)}
+                  className="w-10 h-10 rounded-full bg-hud-blue text-white flex items-center justify-center"
+                >
+                  <Check className="w-5 h-5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setEditingCalories(true)}
+                className="inline-flex items-center gap-2 group"
+                aria-label="Edit calories manually"
+              >
+                <motion.p
+                  key={adjusted.calories}
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring" }}
+                  className="text-7xl font-headline font-bold text-gradient-hud"
+                >
+                  {adjusted.calories}
+                </motion.p>
+                <Pencil className="w-4 h-4 text-hud-text-dim group-hover:text-hud-blue transition-colors" />
+              </button>
+            )}
             <p className="text-hud-text-dim text-sm mt-1 font-label uppercase tracking-wider">calories</p>
+          </div>
+
+          {/* Portion size selector */}
+          <div className="space-y-2">
+            <p className="text-center text-[10px] font-label font-bold uppercase tracking-wider text-hud-text-dim">
+              Portion Size
+            </p>
+            <div className="flex gap-2 justify-center">
+              {([
+                { v: "S", label: "Small", mult: "×0.7" },
+                { v: "M", label: "Normal", mult: "×1.0" },
+                { v: "L", label: "Large", mult: "×1.3" },
+              ] as const).map((p) => (
+                <button
+                  key={p.v}
+                  onClick={() => {
+                    setPortion(p.v);
+                    setCalorieOverride(null);
+                  }}
+                  className={`flex-1 max-w-[100px] py-2.5 rounded-2xl font-label text-xs font-bold transition-all flex flex-col items-center gap-0.5 ${
+                    portion === p.v
+                      ? "bg-gradient-to-br from-hud-blue to-hud-orange text-white shadow-lg"
+                      : "bg-hud-card text-hud-text-dim hover:bg-hud-card-high"
+                  }`}
+                >
+                  <span>{p.label}</span>
+                  <span className="text-[9px] opacity-80">{p.mult}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Macros */}
