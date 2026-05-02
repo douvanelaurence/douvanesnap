@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
 import { useTheme } from "@/hooks/useTheme";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
+import { useNotifications } from "@/hooks/useNotifications";
 import SnapScreen from "./pages/SnapScreen";
 import LocalFoodsScreen from "./pages/LocalFoodsScreen";
 import DashboardScreen from "./pages/DashboardScreen";
@@ -65,8 +66,9 @@ const OnboardingPage = () => {
 };
 
 const AppContent = () => {
-  // Initialize theme
+  // Initialize theme + global notification scheduler
   useTheme();
+  useNotifications();
   const { isOnline, pendingCount } = useOfflineSync();
 
   return (
