@@ -26,6 +26,7 @@ import NotFound from "./pages/NotFound";
 import BottomNav from "@/components/BottomNav";
 import InstallPrompt from "@/components/InstallPrompt";
 import SplashScreen from "@/components/SplashScreen";
+import Tutorial from "@/components/Tutorial";
 
 const queryClient = new QueryClient();
 
@@ -91,6 +92,7 @@ const AppContent = () => {
       <BottomNav />
       <InstallPrompt />
       <SplashScreen />
+      <Tutorial />
     </>
   );
 };
