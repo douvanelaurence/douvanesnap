@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
-import { RotateCcw, Share2, Plus, Loader2, Send } from "lucide-react";
+import { RotateCcw, Share2, Plus, Loader2, Send, Pencil, Check } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useDailyLog } from "@/hooks/useDailyLog";
