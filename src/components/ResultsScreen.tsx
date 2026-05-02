@@ -33,6 +33,9 @@ const ResultsScreen = () => {
   const [showCorrection, setShowCorrection] = useState(false);
   const [correctionName, setCorrectionName] = useState("");
   const [isReanalyzing, setIsReanalyzing] = useState(false);
+  const [portion, setPortion] = useState<"S" | "M" | "L">("M");
+  const [editingCalories, setEditingCalories] = useState(false);
+  const [calorieOverride, setCalorieOverride] = useState<number | null>(null);
 
   if (!locState || !data) {
     navigate("/");
@@ -44,10 +47,23 @@ const ResultsScreen = () => {
   const isMenu = method === "menu" && data.dishes;
   const showFallbackBanner = data.confidence === "low" && data.cuisine_type !== "cameroonian" && !isMenu;
 
+  const portionMultiplier = portion === "S" ? 0.7 : portion === "L" ? 1.3 : 1.0;
+
+  const adjusted = useMemo(() => {
+    const baseCal = calorieOverride ?? Math.round(data.calories * portionMultiplier);
+    const ratio = data.calories > 0 ? baseCal / data.calories : portionMultiplier;
+    return {
+      calories: baseCal,
+      protein_g: +(data.protein_g * ratio).toFixed(1),
+      carbs_g: +(data.carbs_g * ratio).toFixed(1),
+      fat_g: +(data.fat_g * ratio).toFixed(1),
+    };
+  }, [data, portion, portionMultiplier, calorieOverride]);
+
   const macros = [
-    { label: "Protein", value: data.protein_g, color: "text-hud-orange" },
-    { label: "Carbs", value: data.carbs_g, color: "text-hud-blue" },
-    { label: "Fat", value: data.fat_g, color: "text-hud-blue-light" },
+    { label: "Protein", value: adjusted.protein_g, color: "text-hud-orange" },
+    { label: "Carbs", value: adjusted.carbs_g, color: "text-hud-blue" },
+    { label: "Fat", value: adjusted.fat_g, color: "text-hud-blue-light" },
   ];
 
   const handleShare = async () => {
