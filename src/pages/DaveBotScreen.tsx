@@ -1,0 +1,271 @@
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Send, Mic, Bot, Trash2, Loader2, Square } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+import TopBar from "@/components/TopBar";
+
+type Msg = { id?: string; role: "user" | "assistant"; content: string; created_at?: string };
+
+const QUICK_REPLIES = [
+  { label: "🔥 Calories du jour", text: "Combien de calories ai-je consommées aujourd'hui ?" },
+  { label: "⚖️ Perte de poids", text: "Donne-moi des conseils pour perdre du poids sainement." },
+  { label: "🍲 Recette saine", text: "Recette" },
+  { label: "📊 Bilan du jour", text: "Bilan" },
+  { label: "💪 Motivation", text: "Objectif" },
+  { label: "🗓️ Plan repas", text: "Plan repas" },
+];
+
+const INITIAL_GREETING: Msg = {
+  role: "assistant",
+  content:
+    "Salut 👋 Je suis **DaveBot**, ton assistant nutrition camerounais. Pose-moi une question, demande une recette, un plan repas ou un bilan du jour ! 🇨🇲",
+};
+
+const DaveBotScreen = () => {
+  const { user } = useAuth();
+  const [messages, setMessages] = useState<Msg[]>([INITIAL_GREETING]);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Load history
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data } = await supabase
+        .from("chatbot_messages")
+        .select("id, role, content, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: true })
+        .limit(200);
+      if (data && data.length > 0) {
+        setMessages([INITIAL_GREETING, ...(data as Msg[])]);
+      }
+    })();
+  }, [user]);
+
+  // Auto scroll
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, sending]);
+
+  const persist = async (role: "user" | "assistant", content: string) => {
+    if (!user) return;
+    await supabase.from("chatbot_messages").insert({ user_id: user.id, role, content });
+  };
+
+  const send = async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || sending || !user) return;
+
+    const userMsg: Msg = { role: "user", content: trimmed };
+    const newMsgs = [...messages, userMsg];
+    setMessages(newMsgs);
+    setInput("");
+    setSending(true);
+    persist("user", trimmed);
+
+    try {
+      // Send conversation (excluding the greeting bubble) to keep token use low
+      const payload = newMsgs
+        .filter((m) => m !== INITIAL_GREETING)
+        .slice(-12)
+        .map((m) => ({ role: m.role, content: m.content }));
+
+      const { data, error } = await supabase.functions.invoke("davebot-chat", {
+        body: { messages: payload },
+      });
+
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+
+      const reply: string = (data as any).reply || "…";
+      setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
+      persist("assistant", reply);
+    } catch (e: any) {
+      const msg = e?.message || "Erreur de connexion à DaveBot.";
+      toast.error(msg);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: `⚠️ ${msg}` },
+      ]);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const startVoice = () => {
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      toast.error("La saisie vocale n'est pas supportée. Utilisez Chrome ou Edge.");
+      return;
+    }
+    if (listening) {
+      try { recognitionRef.current?.stop(); } catch {}
+      setListening(false);
+      return;
+    }
+    const recognition = new SR();
+    recognition.lang = "fr-FR";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    let finalText = "";
+    recognition.onresult = (e: any) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += t;
+        else interim += t;
+      }
+      setInput(finalText + interim);
+    };
+    recognition.onerror = () => setListening(false);
+    recognition.onend = () => {
+      setListening(false);
+      if (finalText.trim()) send(finalText);
+    };
+    recognitionRef.current = recognition;
+    setListening(true);
+    try { recognition.start(); } catch { setListening(false); }
+  };
+
+  const clearHistory = async () => {
+    if (!user) return;
+    if (!confirm("Effacer tout l'historique DaveBot ?")) return;
+    await supabase.from("chatbot_messages").delete().eq("user_id", user.id);
+    setMessages([INITIAL_GREETING]);
+    toast.success("Historique effacé");
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background pb-28">
+      <TopBar />
+      <header className="sticky top-0 z-30 px-4 py-3 bg-card/80 backdrop-blur-xl border-b border-border flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+            <Bot className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h1 className="font-display text-base font-bold leading-tight">DaveBot</h1>
+            <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" /> en ligne · gratuit
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={clearHistory}
+          className="p-2 rounded-full hover:bg-muted text-muted-foreground"
+          aria-label="Effacer l'historique"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      </header>
+
+      {/* Messages */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-4 space-y-2">
+        <AnimatePresence initial={false}>
+          {messages.map((m, i) => (
+            <motion.div
+              key={m.id ?? i}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+            >
+              <div
+                className={`max-w-[82%] px-3.5 py-2.5 text-[14px] leading-snug whitespace-pre-wrap break-words shadow-sm ${
+                  m.role === "user"
+                    ? "bg-primary text-primary-foreground rounded-2xl rounded-br-sm"
+                    : "bg-card text-card-foreground rounded-2xl rounded-bl-sm border border-border"
+                }`}
+                dangerouslySetInnerHTML={{ __html: renderMarkdownLite(m.content) }}
+              />
+            </motion.div>
+          ))}
+          {sending && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
+              <div className="bg-card border border-border rounded-2xl rounded-bl-sm px-4 py-3 flex gap-1">
+                <Dot delay={0} /><Dot delay={0.15} /><Dot delay={0.3} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Quick replies */}
+      {messages.length <= 2 && !sending && (
+        <div className="px-3 pb-2 flex gap-2 overflow-x-auto no-scrollbar">
+          {QUICK_REPLIES.map((q) => (
+            <button
+              key={q.label}
+              onClick={() => send(q.text)}
+              className="shrink-0 px-3 py-1.5 rounded-full bg-muted text-foreground text-xs font-medium border border-border hover:bg-card active:scale-95 transition"
+            >
+              {q.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Composer */}
+      <div className="sticky bottom-20 left-0 right-0 px-3 pt-2">
+        <div className="flex items-end gap-2 bg-card border border-border rounded-3xl px-3 py-2 shadow-lg">
+          <button
+            onClick={startVoice}
+            className={`p-2 rounded-full ${listening ? "bg-secondary text-secondary-foreground animate-pulse" : "text-muted-foreground hover:text-foreground"}`}
+            aria-label="Saisie vocale"
+          >
+            {listening ? <Square className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+          </button>
+          <textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                send(input);
+              }
+            }}
+            placeholder="Pose ta question à DaveBot…"
+            rows={1}
+            className="flex-1 resize-none bg-transparent outline-none text-sm py-2 max-h-32"
+          />
+          <button
+            onClick={() => send(input)}
+            disabled={!input.trim() || sending}
+            className="p-2.5 rounded-full bg-gradient-to-br from-primary to-secondary text-white disabled:opacity-40 active:scale-95"
+            aria-label="Envoyer"
+          >
+            {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Dot = ({ delay }: { delay: number }) => (
+  <motion.span
+    className="w-1.5 h-1.5 rounded-full bg-muted-foreground"
+    animate={{ y: [0, -3, 0], opacity: [0.4, 1, 0.4] }}
+    transition={{ duration: 0.9, repeat: Infinity, delay }}
+  />
+);
+
+// Tiny markdown: **bold**, *italic*, line breaks. Escapes HTML first.
+function renderMarkdownLite(s: string) {
+  const esc = s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  return esc
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|\s)\*(?!\s)([^*]+?)\*/g, "$1<em>$2</em>")
+    .replace(/\n/g, "<br/>");
+}
+
+export default DaveBotScreen;
