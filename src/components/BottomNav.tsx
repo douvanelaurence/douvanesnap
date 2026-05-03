@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Camera, History, Flame, LayoutDashboard } from "lucide-react";
+import { Camera, History, Flame, LayoutDashboard, Bot } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 interface TabDef {
@@ -12,6 +12,7 @@ interface TabDef {
 const tabs: TabDef[] = [
   { path: "/history", icon: History, label: "History" },
   { path: "/", icon: Camera, label: "Snap", primary: true },
+  { path: "/davebot", icon: Bot, label: "DaveBot" },
   { path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { path: "/streak", icon: Flame, label: "Streak" },
 ];

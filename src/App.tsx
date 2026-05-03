@@ -10,6 +10,7 @@ import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { useNotifications } from "@/hooks/useNotifications";
 import SnapScreen from "./pages/SnapScreen";
 import LocalFoodsScreen from "./pages/LocalFoodsScreen";
+import DaveBotScreen from "./pages/DaveBotScreen";
 import DashboardScreen from "./pages/DashboardScreen";
 import StreakScreen from "./pages/StreakScreen";
 import WeeklyReportScreen from "./pages/WeeklyReportScreen";
@@ -77,6 +78,7 @@ const AppContent = () => {
       <Routes>
         <Route path="/" element={<ProtectedRoute><OnboardingGate><SnapScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/local-foods" element={<ProtectedRoute><OnboardingGate><LocalFoodsScreen /></OnboardingGate></ProtectedRoute>} />
+        <Route path="/davebot" element={<ProtectedRoute><OnboardingGate><DaveBotScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/dashboard" element={<ProtectedRoute><OnboardingGate><DashboardScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><OnboardingGate><HistoryScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/streak" element={<ProtectedRoute><OnboardingGate><StreakScreen /></OnboardingGate></ProtectedRoute>} />
