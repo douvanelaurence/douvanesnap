@@ -311,7 +311,7 @@ const DaveBotScreen = () => {
                 send(input);
               }
             }}
-            placeholder="Pose ta question à DaveBot…"
+            placeholder={t.placeholder}
             rows={1}
             className="flex-1 resize-none bg-transparent outline-none text-sm py-2 max-h-32"
           />
