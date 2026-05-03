@@ -47,13 +47,18 @@ Deno.serve(async (req) => {
     }
     const userId = claimsData.claims.sub;
 
-    const { messages } = await req.json();
+    const { messages, lang } = await req.json();
     if (!Array.isArray(messages) || messages.length === 0) {
       return new Response(JSON.stringify({ error: "messages required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const language: "fr" | "en" = lang === "en" ? "en" : "fr";
+    const langInstruction =
+      language === "en"
+        ? "LANGUAGE OVERRIDE: The user has explicitly chosen English. ALWAYS reply in English regardless of what language the user types in."
+        : "LANGUAGE OVERRIDE: The user has explicitly chosen French. ALWAYS reply in French regardless of what language the user types in.";
 
     // Build personalization context: profile + today's logs + streak
     const today = new Date().toISOString().slice(0, 10);
@@ -106,6 +111,7 @@ Deno.serve(async (req) => {
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
+          { role: "system", content: langInstruction },
           { role: "system", content: contextLines },
           ...messages,
         ],

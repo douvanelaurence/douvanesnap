@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Mic, Bot, Trash2, Loader2, Square } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,30 +7,89 @@ import { toast } from "sonner";
 import TopBar from "@/components/TopBar";
 
 type Msg = { id?: string; role: "user" | "assistant"; content: string; created_at?: string };
+type Lang = "fr" | "en";
 
-const QUICK_REPLIES = [
-  { label: "🔥 Calories du jour", text: "Combien de calories ai-je consommées aujourd'hui ?" },
-  { label: "⚖️ Perte de poids", text: "Donne-moi des conseils pour perdre du poids sainement." },
-  { label: "🍲 Recette saine", text: "Recette" },
-  { label: "📊 Bilan du jour", text: "Bilan" },
-  { label: "💪 Motivation", text: "Objectif" },
-  { label: "🗓️ Plan repas", text: "Plan repas" },
-];
+const LANG_KEY = "davebot_lang";
 
-const INITIAL_GREETING: Msg = {
-  role: "assistant",
-  content:
-    "Salut 👋 Je suis **DaveBot**, ton assistant nutrition camerounais. Pose-moi une question, demande une recette, un plan repas ou un bilan du jour ! 🇨🇲",
+const QUICK_REPLIES: Record<Lang, { label: string; text: string }[]> = {
+  fr: [
+    { label: "🔥 Calories du jour", text: "Combien de calories ai-je consommées aujourd'hui ?" },
+    { label: "⚖️ Perte de poids", text: "Donne-moi des conseils pour perdre du poids sainement." },
+    { label: "🍲 Recette saine", text: "Recette" },
+    { label: "📊 Bilan du jour", text: "Bilan" },
+    { label: "💪 Motivation", text: "Objectif" },
+    { label: "🗓️ Plan repas", text: "Plan repas" },
+  ],
+  en: [
+    { label: "🔥 Today's calories", text: "How many calories have I eaten today?" },
+    { label: "⚖️ Weight loss", text: "Give me tips to lose weight in a healthy way." },
+    { label: "🍲 Healthy recipe", text: "Recipe" },
+    { label: "📊 Daily summary", text: "Summary" },
+    { label: "💪 Motivation", text: "Goal" },
+    { label: "🗓️ Meal plan", text: "Meal plan" },
+  ],
+};
+
+const GREETINGS: Record<Lang, string> = {
+  fr: "Salut 👋 Je suis **DaveBot**, ton assistant nutrition camerounais. Pose-moi une question, demande une recette, un plan repas ou un bilan du jour ! 🇨🇲",
+  en: "Hi 👋 I'm **DaveBot**, your Cameroonian nutrition assistant. Ask me anything — recipes, meal plans, or your daily summary! 🇨🇲",
+};
+
+const UI: Record<Lang, { online: string; clearConfirm: string; cleared: string; placeholder: string; voiceUnsupported: string; error: string; clearAria: string; sendAria: string; voiceAria: string; langAria: string }> = {
+  fr: {
+    online: "en ligne · gratuit",
+    clearConfirm: "Effacer tout l'historique DaveBot ?",
+    cleared: "Historique effacé",
+    placeholder: "Pose ta question à DaveBot…",
+    voiceUnsupported: "La saisie vocale n'est pas supportée. Utilisez Chrome ou Edge.",
+    error: "Erreur de connexion à DaveBot.",
+    clearAria: "Effacer l'historique",
+    sendAria: "Envoyer",
+    voiceAria: "Saisie vocale",
+    langAria: "Changer de langue",
+  },
+  en: {
+    online: "online · free",
+    clearConfirm: "Clear all DaveBot history?",
+    cleared: "History cleared",
+    placeholder: "Ask DaveBot anything…",
+    voiceUnsupported: "Voice input is not supported. Please use Chrome or Edge.",
+    error: "Connection error with DaveBot.",
+    clearAria: "Clear history",
+    sendAria: "Send",
+    voiceAria: "Voice input",
+    langAria: "Change language",
+  },
 };
 
 const DaveBotScreen = () => {
   const { user } = useAuth();
-  const [messages, setMessages] = useState<Msg[]>([INITIAL_GREETING]);
+  const [lang, setLang] = useState<Lang>(() => {
+    if (typeof window === "undefined") return "fr";
+    const saved = localStorage.getItem(LANG_KEY);
+    return saved === "en" ? "en" : "fr";
+  });
+  const greeting = useMemo<Msg>(() => ({ role: "assistant", content: GREETINGS[lang] }), [lang]);
+  const [messages, setMessages] = useState<Msg[]>([greeting]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const t = UI[lang];
+
+  // Persist & swap greeting if no real history yet
+  useEffect(() => {
+    localStorage.setItem(LANG_KEY, lang);
+    setMessages((prev) => {
+      // Replace only the leading greeting bubble; keep real history intact
+      if (prev.length > 0 && prev[0].role === "assistant" && !prev[0].id) {
+        return [greeting, ...prev.slice(1)];
+      }
+      return prev;
+    });
+  }, [lang, greeting]);
+
 
   // Load history
   useEffect(() => {
@@ -43,7 +102,7 @@ const DaveBotScreen = () => {
         .order("created_at", { ascending: true })
         .limit(200);
       if (data && data.length > 0) {
-        setMessages([INITIAL_GREETING, ...(data as Msg[])]);
+        setMessages([greeting, ...(data as Msg[])]);
       }
     })();
   }, [user]);
@@ -72,12 +131,12 @@ const DaveBotScreen = () => {
     try {
       // Send conversation (excluding the greeting bubble) to keep token use low
       const payload = newMsgs
-        .filter((m) => m !== INITIAL_GREETING)
+        .filter((m) => m !== greeting)
         .slice(-12)
         .map((m) => ({ role: m.role, content: m.content }));
 
       const { data, error } = await supabase.functions.invoke("davebot-chat", {
-        body: { messages: payload },
+        body: { messages: payload, lang },
       });
 
       if (error) throw error;
@@ -87,7 +146,7 @@ const DaveBotScreen = () => {
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
       persist("assistant", reply);
     } catch (e: any) {
-      const msg = e?.message || "Erreur de connexion à DaveBot.";
+      const msg = e?.message || t.error;
       toast.error(msg);
       setMessages((prev) => [
         ...prev,
@@ -101,7 +160,7 @@ const DaveBotScreen = () => {
   const startVoice = () => {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      toast.error("La saisie vocale n'est pas supportée. Utilisez Chrome ou Edge.");
+      toast.error(t.voiceUnsupported);
       return;
     }
     if (listening) {
@@ -110,7 +169,7 @@ const DaveBotScreen = () => {
       return;
     }
     const recognition = new SR();
-    recognition.lang = "fr-FR";
+    recognition.lang = lang === "en" ? "en-US" : "fr-FR";
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
@@ -118,9 +177,9 @@ const DaveBotScreen = () => {
     recognition.onresult = (e: any) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) finalText += t;
-        else interim += t;
+        const tr = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += tr;
+        else interim += tr;
       }
       setInput(finalText + interim);
     };
@@ -136,10 +195,10 @@ const DaveBotScreen = () => {
 
   const clearHistory = async () => {
     if (!user) return;
-    if (!confirm("Effacer tout l'historique DaveBot ?")) return;
+    if (!confirm(t.clearConfirm)) return;
     await supabase.from("chatbot_messages").delete().eq("user_id", user.id);
-    setMessages([INITIAL_GREETING]);
-    toast.success("Historique effacé");
+    setMessages([greeting]);
+    toast.success(t.cleared);
   };
 
   return (
@@ -153,17 +212,39 @@ const DaveBotScreen = () => {
           <div>
             <h1 className="font-display text-base font-bold leading-tight">DaveBot</h1>
             <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" /> en ligne · gratuit
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" /> {t.online}
             </p>
           </div>
         </div>
-        <button
-          onClick={clearHistory}
-          className="p-2 rounded-full hover:bg-muted text-muted-foreground"
-          aria-label="Effacer l'historique"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1">
+          <div
+            role="group"
+            aria-label={t.langAria}
+            className="flex items-center bg-muted rounded-full p-0.5 border border-border"
+          >
+            {(["fr", "en"] as Lang[]).map((l) => (
+              <button
+                key={l}
+                onClick={() => setLang(l)}
+                className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full transition ${
+                  lang === l
+                    ? "bg-gradient-to-br from-primary to-secondary text-white shadow"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+                aria-pressed={lang === l}
+              >
+                {l === "fr" ? "🇫🇷 FR" : "🇬🇧 EN"}
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={clearHistory}
+            className="p-2 rounded-full hover:bg-muted text-muted-foreground"
+            aria-label={t.clearAria}
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       </header>
 
       {/* Messages */}
@@ -199,7 +280,7 @@ const DaveBotScreen = () => {
       {/* Quick replies */}
       {messages.length <= 2 && !sending && (
         <div className="px-3 pb-2 flex gap-2 overflow-x-auto no-scrollbar">
-          {QUICK_REPLIES.map((q) => (
+          {QUICK_REPLIES[lang].map((q) => (
             <button
               key={q.label}
               onClick={() => send(q.text)}
@@ -230,7 +311,7 @@ const DaveBotScreen = () => {
                 send(input);
               }
             }}
-            placeholder="Pose ta question à DaveBot…"
+            placeholder={t.placeholder}
             rows={1}
             className="flex-1 resize-none bg-transparent outline-none text-sm py-2 max-h-32"
           />
