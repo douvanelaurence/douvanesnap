@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Mic, Bot, Trash2, Loader2, Square } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,30 +7,89 @@ import { toast } from "sonner";
 import TopBar from "@/components/TopBar";
 
 type Msg = { id?: string; role: "user" | "assistant"; content: string; created_at?: string };
+type Lang = "fr" | "en";
 
-const QUICK_REPLIES = [
-  { label: "🔥 Calories du jour", text: "Combien de calories ai-je consommées aujourd'hui ?" },
-  { label: "⚖️ Perte de poids", text: "Donne-moi des conseils pour perdre du poids sainement." },
-  { label: "🍲 Recette saine", text: "Recette" },
-  { label: "📊 Bilan du jour", text: "Bilan" },
-  { label: "💪 Motivation", text: "Objectif" },
-  { label: "🗓️ Plan repas", text: "Plan repas" },
-];
+const LANG_KEY = "davebot_lang";
 
-const INITIAL_GREETING: Msg = {
-  role: "assistant",
-  content:
-    "Salut 👋 Je suis **DaveBot**, ton assistant nutrition camerounais. Pose-moi une question, demande une recette, un plan repas ou un bilan du jour ! 🇨🇲",
+const QUICK_REPLIES: Record<Lang, { label: string; text: string }[]> = {
+  fr: [
+    { label: "🔥 Calories du jour", text: "Combien de calories ai-je consommées aujourd'hui ?" },
+    { label: "⚖️ Perte de poids", text: "Donne-moi des conseils pour perdre du poids sainement." },
+    { label: "🍲 Recette saine", text: "Recette" },
+    { label: "📊 Bilan du jour", text: "Bilan" },
+    { label: "💪 Motivation", text: "Objectif" },
+    { label: "🗓️ Plan repas", text: "Plan repas" },
+  ],
+  en: [
+    { label: "🔥 Today's calories", text: "How many calories have I eaten today?" },
+    { label: "⚖️ Weight loss", text: "Give me tips to lose weight in a healthy way." },
+    { label: "🍲 Healthy recipe", text: "Recipe" },
+    { label: "📊 Daily summary", text: "Summary" },
+    { label: "💪 Motivation", text: "Goal" },
+    { label: "🗓️ Meal plan", text: "Meal plan" },
+  ],
+};
+
+const GREETINGS: Record<Lang, string> = {
+  fr: "Salut 👋 Je suis **DaveBot**, ton assistant nutrition camerounais. Pose-moi une question, demande une recette, un plan repas ou un bilan du jour ! 🇨🇲",
+  en: "Hi 👋 I'm **DaveBot**, your Cameroonian nutrition assistant. Ask me anything — recipes, meal plans, or your daily summary! 🇨🇲",
+};
+
+const UI: Record<Lang, { online: string; clearConfirm: string; cleared: string; placeholder: string; voiceUnsupported: string; error: string; clearAria: string; sendAria: string; voiceAria: string; langAria: string }> = {
+  fr: {
+    online: "en ligne · gratuit",
+    clearConfirm: "Effacer tout l'historique DaveBot ?",
+    cleared: "Historique effacé",
+    placeholder: "Pose ta question à DaveBot…",
+    voiceUnsupported: "La saisie vocale n'est pas supportée. Utilisez Chrome ou Edge.",
+    error: "Erreur de connexion à DaveBot.",
+    clearAria: "Effacer l'historique",
+    sendAria: "Envoyer",
+    voiceAria: "Saisie vocale",
+    langAria: "Changer de langue",
+  },
+  en: {
+    online: "online · free",
+    clearConfirm: "Clear all DaveBot history?",
+    cleared: "History cleared",
+    placeholder: "Ask DaveBot anything…",
+    voiceUnsupported: "Voice input is not supported. Please use Chrome or Edge.",
+    error: "Connection error with DaveBot.",
+    clearAria: "Clear history",
+    sendAria: "Send",
+    voiceAria: "Voice input",
+    langAria: "Change language",
+  },
 };
 
 const DaveBotScreen = () => {
   const { user } = useAuth();
-  const [messages, setMessages] = useState<Msg[]>([INITIAL_GREETING]);
+  const [lang, setLang] = useState<Lang>(() => {
+    if (typeof window === "undefined") return "fr";
+    const saved = localStorage.getItem(LANG_KEY);
+    return saved === "en" ? "en" : "fr";
+  });
+  const greeting = useMemo<Msg>(() => ({ role: "assistant", content: GREETINGS[lang] }), [lang]);
+  const [messages, setMessages] = useState<Msg[]>([greeting]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const t = UI[lang];
+
+  // Persist & swap greeting if no real history yet
+  useEffect(() => {
+    localStorage.setItem(LANG_KEY, lang);
+    setMessages((prev) => {
+      // Replace only the leading greeting bubble; keep real history intact
+      if (prev.length > 0 && prev[0].role === "assistant" && !prev[0].id) {
+        return [greeting, ...prev.slice(1)];
+      }
+      return prev;
+    });
+  }, [lang, greeting]);
+
 
   // Load history
   useEffect(() => {
