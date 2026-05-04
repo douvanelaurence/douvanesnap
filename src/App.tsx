@@ -11,6 +11,9 @@ import { useNotifications } from "@/hooks/useNotifications";
 import SnapScreen from "./pages/SnapScreen";
 import LocalFoodsScreen from "./pages/LocalFoodsScreen";
 import DaveBotScreen from "./pages/DaveBotScreen";
+import ChatListScreen from "./pages/ChatListScreen";
+import ConversationScreen from "./pages/ConversationScreen";
+import NewChatScreen from "./pages/NewChatScreen";
 import DashboardScreen from "./pages/DashboardScreen";
 import StreakScreen from "./pages/StreakScreen";
 import WeeklyReportScreen from "./pages/WeeklyReportScreen";
@@ -79,6 +82,9 @@ const AppContent = () => {
         <Route path="/" element={<ProtectedRoute><OnboardingGate><SnapScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/local-foods" element={<ProtectedRoute><OnboardingGate><LocalFoodsScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/davebot" element={<ProtectedRoute><OnboardingGate><DaveBotScreen /></OnboardingGate></ProtectedRoute>} />
+        <Route path="/chat" element={<ProtectedRoute><OnboardingGate><ChatListScreen /></OnboardingGate></ProtectedRoute>} />
+        <Route path="/chat/new" element={<ProtectedRoute><OnboardingGate><NewChatScreen /></OnboardingGate></ProtectedRoute>} />
+        <Route path="/chat/:id" element={<ProtectedRoute><OnboardingGate><ConversationScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/dashboard" element={<ProtectedRoute><OnboardingGate><DashboardScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><OnboardingGate><HistoryScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/streak" element={<ProtectedRoute><OnboardingGate><StreakScreen /></OnboardingGate></ProtectedRoute>} />
