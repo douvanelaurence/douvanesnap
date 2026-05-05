@@ -87,7 +87,7 @@ export function useMessages(conversationId: string | null) {
     if (!conversationId || !user) return;
 
     const channel = supabase
-      .channel("conv-" + conversationId)
+      .channel("conv-" + conversationId + "-" + Math.random().toString(36).slice(2, 8))
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
         async (payload) => {
           const newMsg: any = payload.new;
