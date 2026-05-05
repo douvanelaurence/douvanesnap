@@ -32,6 +32,7 @@ import BottomNav from "@/components/BottomNav";
 import InstallPrompt from "@/components/InstallPrompt";
 import SplashScreen from "@/components/SplashScreen";
 import Tutorial from "@/components/Tutorial";
+import AdminScreen from "./pages/AdminScreen";
 
 const queryClient = new QueryClient();
 
@@ -89,6 +90,7 @@ const AppContent = () => {
         <Route path="/history" element={<ProtectedRoute><OnboardingGate><HistoryScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/streak" element={<ProtectedRoute><OnboardingGate><StreakScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfileScreen /></ProtectedRoute>} />
+        <Route path="/admin" element={<ProtectedRoute><AdminScreen /></ProtectedRoute>} />
         <Route path="/loading" element={<ProtectedRoute><LoadingScreen /></ProtectedRoute>} />
         <Route path="/results" element={<ProtectedRoute><ResultsScreen /></ProtectedRoute>} />
         <Route path="/weekly-report" element={<ProtectedRoute><WeeklyReportScreen /></ProtectedRoute>} />

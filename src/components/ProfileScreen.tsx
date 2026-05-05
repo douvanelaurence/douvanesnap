@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Camera, Loader2, LogOut, Download, FileText } from "lucide-react";
+import { ArrowLeft, Camera, Loader2, LogOut, Download, FileText, Crown } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,11 +11,13 @@ import { calculateDailyGoal } from "@/lib/mifflin";
 import { exportCSV, exportPDF } from "@/lib/exports";
 import ThemeCustomizer from "@/components/ThemeCustomizer";
 import NotificationSettings from "@/components/NotificationSettings";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const ProfileScreen = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { profile, isLoading: profileLoading, updateProfile } = useProfile();
+  const { isAdmin } = useIsAdmin();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [displayName, setDisplayName] = useState("");
@@ -257,6 +259,14 @@ const ProfileScreen = () => {
             </button>
           </div>
         </div>
+
+        {/* Admin */}
+        {isAdmin && (
+          <button onClick={() => navigate("/admin")}
+            className="w-full py-4 rounded-2xl bg-hud-card border border-hud-orange/40 text-hud-orange font-label text-sm uppercase tracking-wider hover:bg-hud-card-high transition-colors active:scale-95 flex items-center justify-center gap-2">
+            <Crown className="w-4 h-4" /> Gestion des rôles (Admin)
+          </button>
+        )}
 
         {/* Logout */}
         <button onClick={signOut}
