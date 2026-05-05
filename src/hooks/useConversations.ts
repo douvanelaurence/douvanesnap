@@ -108,7 +108,7 @@ export function useConversations() {
     if (!user) return;
 
     const channel = supabase
-      .channel("conv-list-" + user.id)
+      .channel("conv-list-" + user.id + "-" + Math.random().toString(36).slice(2, 8))
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "conversation_members", filter: `user_id=eq.${user.id}` }, () => load())
       .subscribe();
