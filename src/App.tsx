@@ -35,6 +35,7 @@ import Tutorial from "@/components/Tutorial";
 import AdminScreen from "./pages/AdminScreen";
 import WeightTrackerScreen from "./pages/WeightTrackerScreen";
 import NutritionistScreen from "./pages/NutritionistScreen";
+import BudgetMealsScreen from "./pages/BudgetMealsScreen";
 
 const queryClient = new QueryClient();
 
