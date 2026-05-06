@@ -358,21 +358,26 @@ const SnapScreen = () => {
           </button>
         </div>
 
-        <div className="w-full grid grid-cols-3 gap-3 mb-8">
+        <div className="w-full grid grid-cols-4 gap-2 mb-8">
           <button onClick={() => startCamera(facingMode, "recipe")}
-            className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
-            <BookOpen className="w-6 h-6 text-hud-blue" />
+            className="flex flex-col items-center gap-2 px-2 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
+            <BookOpen className="w-5 h-5 text-hud-blue" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Recipe</span>
           </button>
           <button onClick={() => startCamera(facingMode, "menu")}
-            className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
-            <UtensilsCrossed className="w-6 h-6 text-hud-orange" />
+            className="flex flex-col items-center gap-2 px-2 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
+            <UtensilsCrossed className="w-5 h-5 text-hud-orange" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Menu</span>
           </button>
           <button onClick={() => navigate("/local-foods")}
-            className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95 relative">
-            <span className="text-2xl">🇨🇲</span>
+            className="flex flex-col items-center gap-2 px-2 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
+            <span className="text-2xl leading-none">🇨🇲</span>
             <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Local</span>
+          </button>
+          <button onClick={() => navigate("/budget-meals")}
+            className="flex flex-col items-center gap-2 px-2 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
+            <span className="text-2xl leading-none">💰</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Budget</span>
           </button>
         </div>
 

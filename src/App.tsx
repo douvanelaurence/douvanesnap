@@ -35,6 +35,7 @@ import Tutorial from "@/components/Tutorial";
 import AdminScreen from "./pages/AdminScreen";
 import WeightTrackerScreen from "./pages/WeightTrackerScreen";
 import NutritionistScreen from "./pages/NutritionistScreen";
+import BudgetMealsScreen from "./pages/BudgetMealsScreen";
 
 const queryClient = new QueryClient();
 
@@ -84,6 +85,7 @@ const AppContent = () => {
       <Routes>
         <Route path="/" element={<ProtectedRoute><OnboardingGate><SnapScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/local-foods" element={<ProtectedRoute><OnboardingGate><LocalFoodsScreen /></OnboardingGate></ProtectedRoute>} />
+        <Route path="/budget-meals" element={<ProtectedRoute><OnboardingGate><BudgetMealsScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/davebot" element={<ProtectedRoute><OnboardingGate><DaveBotScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/chat" element={<ProtectedRoute><OnboardingGate><ChatListScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/chat/new" element={<ProtectedRoute><OnboardingGate><NewChatScreen /></OnboardingGate></ProtectedRoute>} />
