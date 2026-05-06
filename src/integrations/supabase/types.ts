@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       chatbot_messages: {
         Row: {
+          bot: string
           content: string
           conversation_id: string
           created_at: string
@@ -24,6 +25,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          bot?: string
           content: string
           conversation_id?: string
           created_at?: string
@@ -32,6 +34,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          bot?: string
           content?: string
           conversation_id?: string
           created_at?: string
@@ -462,6 +465,33 @@ export type Database = {
           id?: string
           logged_date?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      weight_logs: {
+        Row: {
+          created_at: string
+          id: string
+          logged_date: string
+          note: string | null
+          user_id: string
+          weight_kg: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          logged_date?: string
+          note?: string | null
+          user_id: string
+          weight_kg: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          logged_date?: string
+          note?: string | null
+          user_id?: string
+          weight_kg?: number
         }
         Relationships: []
       }
