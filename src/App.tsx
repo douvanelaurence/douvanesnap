@@ -33,6 +33,8 @@ import InstallPrompt from "@/components/InstallPrompt";
 import SplashScreen from "@/components/SplashScreen";
 import Tutorial from "@/components/Tutorial";
 import AdminScreen from "./pages/AdminScreen";
+import WeightTrackerScreen from "./pages/WeightTrackerScreen";
+import NutritionistScreen from "./pages/NutritionistScreen";
 
 const queryClient = new QueryClient();
 
@@ -91,6 +93,8 @@ const AppContent = () => {
         <Route path="/streak" element={<ProtectedRoute><OnboardingGate><StreakScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfileScreen /></ProtectedRoute>} />
         <Route path="/admin" element={<ProtectedRoute><AdminScreen /></ProtectedRoute>} />
+        <Route path="/weight" element={<ProtectedRoute><OnboardingGate><WeightTrackerScreen /></OnboardingGate></ProtectedRoute>} />
+        <Route path="/nutritionist" element={<ProtectedRoute><OnboardingGate><NutritionistScreen /></OnboardingGate></ProtectedRoute>} />
         <Route path="/loading" element={<ProtectedRoute><LoadingScreen /></ProtectedRoute>} />
         <Route path="/results" element={<ProtectedRoute><ResultsScreen /></ProtectedRoute>} />
         <Route path="/weekly-report" element={<ProtectedRoute><WeeklyReportScreen /></ProtectedRoute>} />
