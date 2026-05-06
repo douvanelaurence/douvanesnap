@@ -3,7 +3,7 @@ import { useDailyLog } from "@/hooks/useDailyLog";
 import { useProfile } from "@/hooks/useProfile";
 import { useStreak } from "@/hooks/useStreak";
 import { useNavigate } from "react-router-dom";
-import { Flame, ChevronRight, BarChart3 } from "lucide-react";
+import { Flame, ChevronRight, BarChart3, Scale, Salad } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import WaterTracker from "@/components/WaterTracker";
 
@@ -44,13 +44,37 @@ const DashboardScreen = () => {
           className="w-full bg-hud-card p-4 rounded-2xl flex items-center justify-between active:scale-[0.98] transition-all">
           <div className="flex items-center gap-3">
             <BarChart3 className="w-5 h-5 text-hud-blue" />
-            <div>
+            <div className="text-left">
               <p className="font-headline font-bold text-hud-text text-sm">Weekly Report</p>
               <p className="text-xs text-hud-text-dim">See your progress this week</p>
             </div>
           </div>
           <ChevronRight className="w-5 h-5 text-hud-text-dim" />
         </button>
+
+        {/* Weight tracker + Nutritionist row */}
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            onClick={() => navigate("/weight")}
+            className="bg-hud-card p-4 rounded-2xl flex flex-col items-start gap-2 active:scale-[0.98] transition-all border border-hud-blue/20"
+          >
+            <div className="w-9 h-9 rounded-full bg-hud-blue/15 flex items-center justify-center">
+              <Scale className="w-4 h-4 text-hud-blue" />
+            </div>
+            <p className="font-headline font-bold text-hud-text text-sm text-left leading-tight">⚖️ Weight Tracker</p>
+            <p className="text-[10px] text-hud-text-dim text-left">BMI · history · target</p>
+          </button>
+          <button
+            onClick={() => navigate("/nutritionist")}
+            className="bg-gradient-to-br from-emerald-500/20 to-hud-orange/10 p-4 rounded-2xl flex flex-col items-start gap-2 active:scale-[0.98] transition-all border border-emerald-500/30"
+          >
+            <div className="w-9 h-9 rounded-full bg-emerald-500/20 flex items-center justify-center">
+              <Salad className="w-4 h-4 text-emerald-400" />
+            </div>
+            <p className="font-headline font-bold text-hud-text text-sm text-left leading-tight">🥗 Ask Nutritionist</p>
+            <p className="text-[10px] text-hud-text-dim text-left">Personalized advice</p>
+          </button>
+        </div>
 
         {/* Calorie ring */}
         <div className="relative flex items-center justify-center p-6 bg-hud-card rounded-2xl">
