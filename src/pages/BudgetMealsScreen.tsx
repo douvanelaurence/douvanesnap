@@ -1,28 +1,78 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Plus, Search, Wallet } from "lucide-react";
+import { ArrowLeft, Plus, Search, Wallet, WifiOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { budgetMeals } from "@/data/budgetMeals";
+import { budgetMeals, type BudgetMeal } from "@/data/budgetMeals";
 import { useDailyLog } from "@/hooks/useDailyLog";
+import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { toast } from "sonner";
+
+const CACHE_KEY = "davesnap_budget_meals_cache_v1";
+const PREFS_KEY = "davesnap_budget_meals_prefs_v1";
+
+interface Prefs {
+  search: string;
+  maxPrice: number;
+}
+
+function loadPrefs(): Prefs {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (raw) return { search: "", maxPrice: 1000, ...JSON.parse(raw) };
+  } catch {}
+  return { search: "", maxPrice: 1000 };
+}
+
+function loadCachedMeals(): BudgetMeal[] {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {}
+  return budgetMeals;
+}
 
 const BudgetMealsScreen = () => {
   const navigate = useNavigate();
   const { addMeal } = useDailyLog();
-  const [search, setSearch] = useState("");
-  const [maxPrice, setMaxPrice] = useState<number>(1000);
+  const { isOnline, addToQueue } = useOfflineSync();
 
-  const filtered = budgetMeals
-    .filter((m) => m.price_fcfa <= maxPrice)
-    .filter(
-      (m) =>
-        m.name.toLowerCase().includes(search.toLowerCase()) ||
-        m.localName.toLowerCase().includes(search.toLowerCase())
-    )
-    .sort((a, b) => a.price_fcfa - b.price_fcfa);
+  // Hydrate immediately from cache (or bundled fallback) — no loading state.
+  const [meals] = useState<BudgetMeal[]>(() => loadCachedMeals());
+  const [prefs, setPrefs] = useState<Prefs>(() => loadPrefs());
+  const { search, maxPrice } = prefs;
 
-  const handleAdd = (m: (typeof budgetMeals)[number]) => {
-    addMeal.mutate({
+  // Refresh cache with the latest bundled list on every mount.
+  useEffect(() => {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(budgetMeals));
+    } catch {}
+  }, []);
+
+  // Persist user preferences (search + budget) for instant offline reload.
+  useEffect(() => {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch {}
+  }, [prefs]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return meals
+      .filter((m) => m.price_fcfa <= maxPrice)
+      .filter(
+        (m) =>
+          !q ||
+          m.name.toLowerCase().includes(q) ||
+          m.localName.toLowerCase().includes(q)
+      )
+      .sort((a, b) => a.price_fcfa - b.price_fcfa);
+  }, [meals, search, maxPrice]);
+
+  const handleAdd = (m: BudgetMeal) => {
+    const payload = {
       food_name: `${m.localName} (${m.name})`,
       calories: m.calories,
       protein_g: m.protein_g,
@@ -32,7 +82,15 @@ const BudgetMealsScreen = () => {
       notes: `Budget meal · ${m.price_fcfa} FCFA`,
       image_url: "",
       input_method: "photo",
-    });
+    };
+
+    if (!isOnline) {
+      addToQueue({ ...payload, ingredients: undefined });
+      toast.success(`${m.localName} queued · syncs when online`);
+      return;
+    }
+
+    addMeal.mutate(payload);
     toast.success(`${m.localName} added! 💰`);
   };
 
@@ -44,6 +102,11 @@ const BudgetMealsScreen = () => {
             <ArrowLeft className="w-5 h-5 text-hud-text" />
           </button>
           <h1 className="text-xl font-bold font-headline text-hud-text">💰 Budget Meals</h1>
+          {!isOnline && (
+            <span className="ml-auto flex items-center gap-1 px-2 py-1 rounded-full bg-hud-orange/15 text-hud-orange text-[10px] font-label font-bold">
+              <WifiOff className="w-3 h-3" /> Offline
+            </span>
+          )}
         </div>
 
         <div className="relative mb-3">
@@ -52,7 +115,7 @@ const BudgetMealsScreen = () => {
             type="text"
             placeholder="Search budget meals..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => setPrefs((p) => ({ ...p, search: e.target.value }))}
             className="w-full pl-10 pr-4 py-3 bg-hud-card rounded-2xl text-sm text-hud-text placeholder:text-hud-text-dim font-body focus:outline-none focus:ring-2 focus:ring-hud-orange/50"
           />
         </div>
@@ -70,7 +133,7 @@ const BudgetMealsScreen = () => {
           max={1000}
           step={100}
           value={maxPrice}
-          onChange={(e) => setMaxPrice(parseInt(e.target.value))}
+          onChange={(e) => setPrefs((p) => ({ ...p, maxPrice: parseInt(e.target.value) }))}
           className="w-full mt-2 accent-hud-orange"
         />
       </div>
@@ -81,7 +144,7 @@ const BudgetMealsScreen = () => {
             key={m.localName}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.03 }}
+            transition={{ delay: Math.min(i * 0.03, 0.3) }}
             className="bg-hud-card rounded-2xl p-4"
           >
             <div className="flex items-start justify-between gap-3">
