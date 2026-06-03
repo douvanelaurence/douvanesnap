@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
 import type { Database } from "@/integrations/supabase/types";
+import BroadcastPanel from "@/components/BroadcastPanel";
 
 type AppRole = Database["public"]["Enums"]["app_role"];
 const ROLES: AppRole[] = ["admin", "moderator", "user"];
@@ -102,6 +103,14 @@ const AdminScreen = () => {
           <Crown className="w-5 h-5 text-hud-orange" /> Gestion des rôles
         </h1>
       </div>
+
+      <div className="mb-8">
+        <BroadcastPanel />
+      </div>
+
+      <h2 className="text-base font-headline font-bold text-hud-text flex items-center gap-2 mb-3">
+        <Crown className="w-4 h-4 text-hud-orange" /> Gestion des rôles
+      </h2>
 
       <div className="relative mb-5">
         <Search className="w-4 h-4 text-hud-text-dim absolute left-4 top-1/2 -translate-y-1/2" />
