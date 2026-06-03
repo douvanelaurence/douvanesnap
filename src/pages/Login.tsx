@@ -5,6 +5,7 @@ import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Mail, Phone } from "lucide-react";
+import PhoneAuth from "@/components/PhoneAuth";
 
 type AuthMode = "email" | "phone";
 
@@ -12,10 +13,7 @@ const Login = () => {
   const navigate = useNavigate();
   const [mode, setMode] = useState<AuthMode>("email");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleEmailLogin = async (e: React.FormEvent) => {
