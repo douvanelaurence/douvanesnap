@@ -25,23 +25,6 @@ const Login = () => {
     else navigate("/");
   };
 
-  const handlePhoneSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({ phone });
-    setLoading(false);
-    if (error) toast.error(error.message);
-    else { setOtpSent(true); toast.success("OTP sent!"); }
-  };
-
-  const handlePhoneVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.verifyOtp({ phone, token: otp, type: "sms" });
-    setLoading(false);
-    if (error) toast.error(error.message);
-    else navigate("/");
-  };
 
   const handleGoogleLogin = async () => {
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
