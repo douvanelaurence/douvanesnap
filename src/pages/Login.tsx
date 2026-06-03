@@ -66,13 +66,14 @@ const Login = () => {
       {/* Mode toggle */}
       <div className="flex gap-2">
         {(["email", "phone"] as const).map(m => (
-          <button key={m} onClick={() => { setMode(m); setOtpSent(false); }}
+          <button key={m} onClick={() => setMode(m)}
             className={`flex items-center gap-1 px-4 py-2 rounded-2xl text-sm font-medium transition-all ${mode === m ? "bg-hud-blue text-white" : "bg-hud-card text-hud-text-dim"}`}>
             {m === "email" ? <Mail className="w-4 h-4" /> : <Phone className="w-4 h-4" />}
             {m === "email" ? "Email" : "Phone"}
           </button>
         ))}
       </div>
+
 
       {/* Email form */}
       {mode === "email" && (
