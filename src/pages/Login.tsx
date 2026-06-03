@@ -99,34 +99,8 @@ const Login = () => {
       )}
 
       {/* Phone form */}
-      {mode === "phone" && !otpSent && (
-        <form onSubmit={handlePhoneSendOtp} className="w-full max-w-sm space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider">Phone number</label>
-            <input type="tel" placeholder="+1234567890" value={phone} onChange={e => setPhone(e.target.value)} required
-              className="w-full py-3 px-4 rounded-2xl bg-hud-card-high text-hud-text text-sm outline-none focus:ring-2 focus:ring-hud-blue/50 placeholder:text-hud-text-dim/50" />
-          </div>
-          <button type="submit" disabled={loading} className="w-full py-4 rounded-2xl bg-gradient-to-r from-hud-blue to-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider active:scale-95 transition-transform">
-            {loading ? "Sending..." : "Send OTP"}
-          </button>
-        </form>
-      )}
+      {mode === "phone" && <PhoneAuth />}
 
-      {mode === "phone" && otpSent && (
-        <form onSubmit={handlePhoneVerifyOtp} className="w-full max-w-sm space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider">Enter OTP</label>
-            <input type="text" placeholder="123456" value={otp} onChange={e => setOtp(e.target.value)} required
-              className="w-full py-3 px-4 rounded-2xl bg-hud-card-high text-hud-text text-sm outline-none focus:ring-2 focus:ring-hud-blue/50 placeholder:text-hud-text-dim/50" />
-          </div>
-          <button type="submit" disabled={loading} className="w-full py-4 rounded-2xl bg-gradient-to-r from-hud-blue to-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider active:scale-95 transition-transform">
-            {loading ? "Verifying..." : "Verify OTP"}
-          </button>
-          <button type="button" onClick={() => setOtpSent(false)} className="text-hud-text-dim text-xs hover:text-hud-blue transition-colors w-full text-center">
-            Change phone number
-          </button>
-        </form>
-      )}
     </motion.div>
   );
 };
