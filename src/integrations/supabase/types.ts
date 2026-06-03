@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      broadcast_notifications: {
+        Row: {
+          id: string
+          message: string
+          sent_at: string
+          sent_by: string | null
+          title: string
+          total_recipients: number
+          type: string
+        }
+        Insert: {
+          id?: string
+          message: string
+          sent_at?: string
+          sent_by?: string | null
+          title: string
+          total_recipients?: number
+          type?: string
+        }
+        Update: {
+          id?: string
+          message?: string
+          sent_at?: string
+          sent_by?: string | null
+          title?: string
+          total_recipients?: number
+          type?: string
+        }
+        Relationships: []
+      }
       chatbot_messages: {
         Row: {
           bot: string
