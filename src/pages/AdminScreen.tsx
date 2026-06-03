@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
 import type { Database } from "@/integrations/supabase/types";
+import BroadcastPanel from "@/components/BroadcastPanel";
 
 type AppRole = Database["public"]["Enums"]["app_role"];
 const ROLES: AppRole[] = ["admin", "moderator", "user"];
