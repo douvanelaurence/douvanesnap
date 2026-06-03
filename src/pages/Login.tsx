@@ -5,6 +5,7 @@ import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Mail, Phone } from "lucide-react";
+import PhoneAuth from "@/components/PhoneAuth";
 
 type AuthMode = "email" | "phone";
 
@@ -12,10 +13,7 @@ const Login = () => {
   const navigate = useNavigate();
   const [mode, setMode] = useState<AuthMode>("email");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleEmailLogin = async (e: React.FormEvent) => {
@@ -27,23 +25,6 @@ const Login = () => {
     else navigate("/");
   };
 
-  const handlePhoneSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({ phone });
-    setLoading(false);
-    if (error) toast.error(error.message);
-    else { setOtpSent(true); toast.success("OTP sent!"); }
-  };
-
-  const handlePhoneVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.verifyOtp({ phone, token: otp, type: "sms" });
-    setLoading(false);
-    if (error) toast.error(error.message);
-    else navigate("/");
-  };
 
   const handleGoogleLogin = async () => {
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
@@ -85,13 +66,14 @@ const Login = () => {
       {/* Mode toggle */}
       <div className="flex gap-2">
         {(["email", "phone"] as const).map(m => (
-          <button key={m} onClick={() => { setMode(m); setOtpSent(false); }}
+          <button key={m} onClick={() => setMode(m)}
             className={`flex items-center gap-1 px-4 py-2 rounded-2xl text-sm font-medium transition-all ${mode === m ? "bg-hud-blue text-white" : "bg-hud-card text-hud-text-dim"}`}>
             {m === "email" ? <Mail className="w-4 h-4" /> : <Phone className="w-4 h-4" />}
             {m === "email" ? "Email" : "Phone"}
           </button>
         ))}
       </div>
+
 
       {/* Email form */}
       {mode === "email" && (
@@ -117,34 +99,8 @@ const Login = () => {
       )}
 
       {/* Phone form */}
-      {mode === "phone" && !otpSent && (
-        <form onSubmit={handlePhoneSendOtp} className="w-full max-w-sm space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider">Phone number</label>
-            <input type="tel" placeholder="+1234567890" value={phone} onChange={e => setPhone(e.target.value)} required
-              className="w-full py-3 px-4 rounded-2xl bg-hud-card-high text-hud-text text-sm outline-none focus:ring-2 focus:ring-hud-blue/50 placeholder:text-hud-text-dim/50" />
-          </div>
-          <button type="submit" disabled={loading} className="w-full py-4 rounded-2xl bg-gradient-to-r from-hud-blue to-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider active:scale-95 transition-transform">
-            {loading ? "Sending..." : "Send OTP"}
-          </button>
-        </form>
-      )}
+      {mode === "phone" && <PhoneAuth />}
 
-      {mode === "phone" && otpSent && (
-        <form onSubmit={handlePhoneVerifyOtp} className="w-full max-w-sm space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider">Enter OTP</label>
-            <input type="text" placeholder="123456" value={otp} onChange={e => setOtp(e.target.value)} required
-              className="w-full py-3 px-4 rounded-2xl bg-hud-card-high text-hud-text text-sm outline-none focus:ring-2 focus:ring-hud-blue/50 placeholder:text-hud-text-dim/50" />
-          </div>
-          <button type="submit" disabled={loading} className="w-full py-4 rounded-2xl bg-gradient-to-r from-hud-blue to-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider active:scale-95 transition-transform">
-            {loading ? "Verifying..." : "Verify OTP"}
-          </button>
-          <button type="button" onClick={() => setOtpSent(false)} className="text-hud-text-dim text-xs hover:text-hud-blue transition-colors w-full text-center">
-            Change phone number
-          </button>
-        </form>
-      )}
     </motion.div>
   );
 };
