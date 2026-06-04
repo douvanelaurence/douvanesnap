@@ -100,7 +100,7 @@ const AdminScreen = () => {
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-xl font-headline font-bold text-hud-text flex items-center gap-2">
-          <Crown className="w-5 h-5 text-hud-orange" /> Gestion des rôles
+          <Crown className="w-5 h-5 text-hud-orange" /> Admin
         </h1>
       </div>
 
