@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { searchProfileDirectory } from "@/lib/profileDirectory";
 
 export interface ConversationListItem {
   id: string;
@@ -63,11 +64,7 @@ export function useConversations() {
           .limit(1);
         const otherId = members?.[0]?.user_id;
         if (otherId) {
-          const { data: p } = await supabase
-            .from("profiles")
-            .select("display_name, avatar_url")
-            .eq("user_id", otherId)
-            .maybeSingle();
+          const [p] = await searchProfileDirectory({ ids: [otherId], limit: 1 });
           other_user_name = p?.display_name ?? "Snapper";
           other_user_avatar = p?.avatar_url ?? null;
         }

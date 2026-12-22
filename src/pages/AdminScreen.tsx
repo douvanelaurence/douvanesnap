@@ -8,6 +8,7 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
 import type { Database } from "@/integrations/supabase/types";
 import BroadcastPanel from "@/components/BroadcastPanel";
+import { searchProfileDirectory } from "@/lib/profileDirectory";
 
 type AppRole = Database["public"]["Enums"]["app_role"];
 const ROLES: AppRole[] = ["admin", "moderator", "user"];
@@ -23,15 +24,7 @@ const AdminScreen = () => {
     queryKey: ["admin-profiles", search],
     enabled: isAdmin,
     queryFn: async () => {
-      let q = supabase
-        .from("profiles")
-        .select("user_id, display_name, avatar_url")
-        .order("display_name", { ascending: true })
-        .limit(50);
-      if (search.trim()) q = q.ilike("display_name", `%${search.trim()}%`);
-      const { data, error } = await q;
-      if (error) throw error;
-      return data || [];
+      return searchProfileDirectory({ search: search.trim() || undefined, limit: 50 });
     },
   });
 

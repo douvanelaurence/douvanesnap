@@ -4,6 +4,7 @@ import { ArrowLeft, Search, Users, Plus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { searchProfileDirectory } from "@/lib/profileDirectory";
 
 const NewChatScreen = () => {
   const { user } = useAuth();
@@ -19,13 +20,12 @@ const NewChatScreen = () => {
     if (!user) return;
     const t = setTimeout(async () => {
       if (!query.trim()) { setResults([]); return; }
-      const { data } = await supabase
-        .from("profiles")
-        .select("user_id, display_name, avatar_url")
-        .ilike("display_name", `%${query.trim()}%`)
-        .neq("user_id", user.id)
-        .limit(15);
-      setResults(data ?? []);
+      try {
+        setResults(await searchProfileDirectory({ search: query.trim(), exclude: user.id, limit: 15 }));
+      } catch {
+        setResults([]);
+        toast.error("Impossible de rechercher les utilisateurs");
+      }
     }, 250);
     return () => clearTimeout(t);
   }, [query, user?.id]);

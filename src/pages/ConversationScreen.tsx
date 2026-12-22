@@ -8,6 +8,7 @@ import { useMessages, ChatMessage } from "@/hooks/useMessages";
 import { useOnlinePresence } from "@/hooks/useOnlinePresence";
 import { cleanText } from "@/lib/badWords";
 import { toast } from "sonner";
+import { searchProfileDirectory } from "@/lib/profileDirectory";
 
 const REACTIONS = ["❤️", "🔥", "😂", "👏", "💪", "🇨🇲"];
 
@@ -47,7 +48,7 @@ const ConversationScreen = () => {
         const { data: members } = await supabase.from("conversation_members").select("user_id").eq("conversation_id", id).neq("user_id", user.id).limit(1);
         const otherId = members?.[0]?.user_id;
         if (otherId) {
-          const { data: p } = await supabase.from("profiles").select("user_id, display_name, avatar_url").eq("user_id", otherId).maybeSingle();
+          const [p] = await searchProfileDirectory({ ids: [otherId], limit: 1 });
           if (p) setOtherUser({ id: p.user_id, display_name: p.display_name, avatar_url: p.avatar_url });
         }
       }

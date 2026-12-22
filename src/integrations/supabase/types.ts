@@ -548,6 +548,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      count_registered_profiles: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -560,6 +564,19 @@ export type Database = {
         Returns: boolean
       }
       message_in_my_conv: { Args: { _msg: string }; Returns: boolean }
+      search_profile_directory: {
+        Args: {
+          excluded_user_id?: string
+          profile_ids?: string[]
+          result_limit?: number
+          search_text?: string
+        }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

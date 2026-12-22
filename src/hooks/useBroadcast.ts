@@ -48,10 +48,8 @@ export const useUserCount = (enabled: boolean) =>
     queryKey: ["broadcast-user-count"],
     enabled,
     queryFn: async (): Promise<number> => {
-      const { count, error } = await supabase
-        .from("profiles")
-        .select("id", { count: "exact", head: true });
+      const { data, error } = await supabase.rpc("count_registered_profiles");
       if (error) throw error;
-      return count ?? 0;
+      return Number(data ?? 0);
     },
   });

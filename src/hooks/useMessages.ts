@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { searchProfileDirectory } from "@/lib/profileDirectory";
 
 export interface ChatMessage {
   id: string;
@@ -29,7 +30,7 @@ export function useMessages(conversationId: string | null) {
   const loadMembers = async (msgs: ChatMessage[]) => {
     const ids = Array.from(new Set(msgs.map(m => m.sender_id)));
     if (!ids.length) return {};
-    const { data } = await supabase.from("profiles").select("user_id, display_name, avatar_url").in("user_id", ids);
+    const data = await searchProfileDirectory({ ids, limit: 200 });
     const map: Record<string, any> = {};
     data?.forEach(p => { map[p.user_id] = { display_name: p.display_name, avatar_url: p.avatar_url }; });
     return map;
