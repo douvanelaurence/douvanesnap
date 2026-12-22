@@ -12,6 +12,7 @@ import { exportCSV, exportPDF } from "@/lib/exports";
 import ThemeCustomizer from "@/components/ThemeCustomizer";
 import NotificationSettings from "@/components/NotificationSettings";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
+import LanguageSelector from "@/components/LanguageSelector";
 
 const ProfileScreen = () => {
   const { user, signOut } = useAuth();
@@ -227,6 +228,12 @@ const ProfileScreen = () => {
             </p>
           </div>
         )}
+
+        <section className="w-full space-y-2">
+          <h2 className="font-headline font-bold">Language</h2>
+          <p className="text-sm text-hud-text-dim">Choose your app language</p>
+          <LanguageSelector />
+        </section>
 
         {/* Notifications */}
         <div className="w-full">

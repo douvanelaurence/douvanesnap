@@ -202,9 +202,9 @@ const DaveBotScreen = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background pb-28">
+    <div className="min-h-screen flex flex-col bg-background pt-20 pb-28">
       <TopBar />
-      <header className="sticky top-0 z-30 px-4 py-3 bg-card/80 backdrop-blur-xl border-b border-border flex items-center justify-between">
+      <header className="sticky top-20 z-30 px-4 py-3 bg-card/80 backdrop-blur-xl border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
             <Bot className="w-5 h-5 text-white" />
@@ -226,6 +226,7 @@ const DaveBotScreen = () => {
               <button
                 key={l}
                 onClick={() => setLang(l)}
+                aria-label={l === "fr" ? "Français" : "English"}
                 className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full transition ${
                   lang === l
                     ? "bg-gradient-to-br from-primary to-secondary text-white shadow"
@@ -298,7 +299,7 @@ const DaveBotScreen = () => {
           <button
             onClick={startVoice}
             className={`p-2 rounded-full ${listening ? "bg-secondary text-secondary-foreground animate-pulse" : "text-muted-foreground hover:text-foreground"}`}
-            aria-label="Saisie vocale"
+            aria-label={t.voiceAria}
           >
             {listening ? <Square className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
           </button>
@@ -319,7 +320,7 @@ const DaveBotScreen = () => {
             onClick={() => send(input)}
             disabled={!input.trim() || sending}
             className="p-2.5 rounded-full bg-gradient-to-br from-primary to-secondary text-white disabled:opacity-40 active:scale-95"
-            aria-label="Envoyer"
+            aria-label={t.sendAria}
           >
             {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
           </button>

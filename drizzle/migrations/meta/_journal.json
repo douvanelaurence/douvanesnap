@@ -8,6 +8,13 @@
       "when": 1797959697729,
       "tag": "0000_protect_private_profiles_preserve_chat_directory",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797960313474,
+      "tag": "0001_add_profile_language_preference",
+      "breakpoints": true
     }
   ]
 }

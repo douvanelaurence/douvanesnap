@@ -391,6 +391,7 @@ export type Database = {
           goal: string | null
           height_cm: number | null
           id: string
+          language: string | null
           onboarding_completed: boolean | null
           phone: string | null
           theme_bg_color: string | null
@@ -410,6 +411,7 @@ export type Database = {
           goal?: string | null
           height_cm?: number | null
           id?: string
+          language?: string | null
           onboarding_completed?: boolean | null
           phone?: string | null
           theme_bg_color?: string | null
@@ -428,6 +430,7 @@ export type Database = {
           goal?: string | null
           height_cm?: number | null
           id?: string
+          language?: string | null
           onboarding_completed?: boolean | null
           phone?: string | null
           theme_bg_color?: string | null

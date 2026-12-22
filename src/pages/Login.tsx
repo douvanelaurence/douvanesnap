@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Mail, Phone } from "lucide-react";
 import PhoneAuth from "@/components/PhoneAuth";
+import LanguageSelector from "@/components/LanguageSelector";
 
 type AuthMode = "email" | "phone";
 
@@ -44,6 +45,7 @@ const Login = () => {
         <h1 className="text-3xl font-headline font-bold text-gradient-hud">DaveSnap</h1>
         <p className="text-hud-text-dim text-sm">Sign in to track your meals</p>
       </div>
+      <LanguageSelector compact />
 
       {/* Social */}
       <div className="w-full max-w-sm space-y-3">
