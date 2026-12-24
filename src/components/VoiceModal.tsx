@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Mic, X, Loader2, Square, Keyboard, CheckCircle2 } from "lucide-react";
@@ -5,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { NutritionData } from "@/pages/SnapScreen";
 import { trackEvent } from "@/lib/analytics";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface VoiceModalProps {
   onClose: () => void;
@@ -19,17 +22,30 @@ const LANGS = [
 ];
 
 const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
+  useTranslation();
   const [status, setStatus] = useState<Status>("idle");
   const [transcript, setTranscript] = useState("");
   const [interim, setInterim] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [lang, setLang] = useState("fr-FR");
+  const { language, setLanguage, saving: savingLanguage } = useLanguage();
+  const lang = language === "en" ? "en-US" : "fr-FR";
   const [errorMsg, setErrorMsg] = useState("");
   const [supported, setSupported] = useState(true);
   const [showFallback, setShowFallback] = useState(false);
   const [manualText, setManualText] = useState("");
   const recognitionRef = useRef<any>(null);
   const timeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setStatus("idle");
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.onend = null;
+        try { recognitionRef.current.abort(); } catch {}
+      }
+      if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+    };
+  }, [language]);
 
   useEffect(() => {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -161,7 +177,7 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
   const analyze = async (text?: string) => {
     const finalText = (text ?? transcript).trim();
     if (!finalText) {
-      toast.error("Please describe your meal first.");
+      toast.error(tr("Please describe your meal first."));
       return;
     }
     setIsAnalyzing(true);
@@ -175,7 +191,7 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
       onResult(data);
       onClose();
     } catch (err: any) {
-      toast.error(err.message || "Failed to analyze.");
+      toast.error(err.message || tr("Failed to analyze."));
     } finally {
       setIsAnalyzing(false);
     }
@@ -197,7 +213,7 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
         className="bg-hud-card rounded-3xl p-6 w-full max-w-sm flex flex-col gap-5"
       >
         <div className="flex justify-between items-center w-full">
-          <h2 className="font-headline text-xl font-bold text-hud-text">Voice Input</h2>
+          <h2 className="font-headline text-xl font-bold text-hud-text"> {tr("Voice Input")} </h2>
           <button onClick={onClose} className="text-hud-text-dim hover:text-hud-text">
             <X className="w-5 h-5" />
           </button>
@@ -209,13 +225,13 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
             {LANGS.map((l) => (
               <button
                 key={l.code}
-                onClick={() => setLang(l.code)}
-                disabled={isListening}
+                onClick={() => setLanguage(l.code === "en-US" ? "en" : "fr")}
+                disabled={isListening || savingLanguage}
                 className={`flex-1 py-2 rounded-xl text-xs font-label font-bold transition-colors ${
                   lang === l.code ? "bg-hud-blue text-white" : "bg-hud-card-high text-hud-text-dim"
                 }`}
               >
-                {l.label}
+                {tr(l.label)}
               </button>
             ))}
           </div>
@@ -245,7 +261,7 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
                       ? "bg-hud-orange text-white"
                       : "bg-hud-card-high text-hud-text-dim"
                   }`}
-                  aria-label={isListening ? "Stop recording" : "Start recording"}
+                  aria-label={isListening ? tr("Stop recording") : tr("Start recording")}
                 >
                   {status === "detected" ? (
                     <CheckCircle2 className="w-10 h-10" />
@@ -267,8 +283,7 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
 
               {status === "idle" && !transcript && (
                 <p className="text-[11px] text-hud-text-dim text-center font-body">
-                  Please allow microphone access when prompted
-                </p>
+                   {tr("Please allow microphone access when prompted")} </p>
               )}
             </div>
 
@@ -282,7 +297,7 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
 
             {/* Error message */}
             {errorMsg && (
-              <p className="text-xs text-hud-orange text-center font-body">{errorMsg}</p>
+              <p className="text-xs text-hud-orange text-center font-body">{tr(errorMsg)}</p>
             )}
 
             {/* Stop button */}
@@ -291,8 +306,7 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
                 onClick={stopListening}
                 className="w-full py-3 rounded-2xl bg-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider active:scale-95"
               >
-                Stop recording
-              </button>
+                 {tr("Stop recording")} </button>
             )}
 
             {/* Analyze */}
@@ -303,7 +317,7 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
                 className="w-full py-3 rounded-2xl bg-gradient-to-r from-hud-blue to-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider active:scale-95 transition-transform flex items-center justify-center gap-2"
               >
                 {isAnalyzing && <Loader2 className="w-4 h-4 animate-spin" />}
-                {isAnalyzing ? "Analyzing…" : "Analyze Meal"}
+                {isAnalyzing ? tr("Analyzing…") : tr("Analyze Meal")}
               </button>
             )}
 
@@ -312,8 +326,7 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
               onClick={() => setShowFallback(true)}
               className="text-xs text-hud-blue font-label hover:underline flex items-center justify-center gap-1"
             >
-              <Keyboard className="w-3 h-3" /> Voice not working? Type your meal instead 👇
-            </button>
+              <Keyboard className="w-3 h-3" />  {tr("Voice not working? Type your meal instead 👇")} </button>
           </>
         )}
 
@@ -321,15 +334,14 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
         {showFallback && (
           <div className="flex flex-col gap-3">
             {!supported && errorMsg && (
-              <p className="text-xs text-hud-orange text-center font-body">{errorMsg}</p>
+              <p className="text-xs text-hud-orange text-center font-body">{tr(errorMsg)}</p>
             )}
             <label className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">
-              Describe your meal
-            </label>
+               {tr("Describe your meal")} </label>
             <textarea
               value={manualText}
               onChange={(e) => setManualText(e.target.value)}
-              placeholder="e.g. I ate a bowl of Ndolé with rice"
+              placeholder={tr("e.g. I ate a bowl of Ndolé with rice")}
               rows={3}
               className="w-full bg-hud-card-low rounded-2xl p-3 text-sm font-body text-hud-text placeholder:text-hud-text-dim focus:outline-none focus:ring-2 focus:ring-hud-blue resize-none"
             />
@@ -339,15 +351,14 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
               className="w-full py-3 rounded-2xl bg-gradient-to-r from-hud-blue to-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {isAnalyzing && <Loader2 className="w-4 h-4 animate-spin" />}
-              {isAnalyzing ? "Analyzing…" : "Analyze Meal"}
+              {isAnalyzing ? tr("Analyzing…") : tr("Analyze Meal")}
             </button>
             {supported && (
               <button
                 onClick={() => { setShowFallback(false); setErrorMsg(""); }}
                 className="text-xs text-hud-text-dim font-label hover:text-hud-text"
               >
-                ← Back to voice input
-              </button>
+                 {tr("← Back to voice input")} </button>
             )}
           </div>
         )}

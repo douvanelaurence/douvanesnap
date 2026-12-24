@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useRef, useState, useCallback, useEffect } from "react";
 import { Camera, SwitchCamera, Upload, X, History, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +14,7 @@ interface CameraScreenProps {
 }
 
 const CameraScreen = ({ onCapture, onOpenHistory, onOpenProfile }: CameraScreenProps) => {
+  useTranslation();
   const { signOut } = useAuth();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -185,8 +188,7 @@ const CameraScreen = ({ onCapture, onOpenHistory, onOpenProfile }: CameraScreenP
           DaveSnap
         </h1>
         <p className="text-muted-foreground text-sm">
-          Snap a photo. Get instant calories.
-        </p>
+           {tr("Snap a photo. Get instant calories.")} </p>
       </div>
 
       <div className="flex flex-col items-center gap-4">
@@ -203,8 +205,7 @@ const CameraScreen = ({ onCapture, onOpenHistory, onOpenProfile }: CameraScreenP
 
         {cameraError && (
           <p className="text-destructive text-xs text-center max-w-[250px]">
-            Camera access denied. Use the upload button instead.
-          </p>
+             {tr("Camera access denied. Use the upload button instead.")} </p>
         )}
 
         <button
@@ -212,8 +213,7 @@ const CameraScreen = ({ onCapture, onOpenHistory, onOpenProfile }: CameraScreenP
           className="flex items-center gap-2 text-muted-foreground text-xs hover:text-primary transition-colors"
         >
           <Upload className="w-4 h-4" />
-          Or upload from gallery
-        </button>
+           {tr("Or upload from gallery")} </button>
       </div>
 
       <input

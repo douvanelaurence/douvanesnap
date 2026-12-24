@@ -1,3 +1,6 @@
+import { getLocale } from "@/lib/i18n";
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera, Upload, Barcode, Mic, SwitchCamera, ArrowLeft, BookOpen, UtensilsCrossed, FolderOpen, Zap, ZapOff } from "lucide-react";
@@ -33,6 +36,7 @@ export interface NutritionData {
 }
 
 const SnapScreen = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { totals, addMeal } = useDailyLog();
   const { profile } = useProfile();
@@ -88,7 +92,7 @@ const SnapScreen = () => {
       await track.applyConstraints({ advanced: [{ torch: next } as any] });
       setTorchOn(next);
     } catch {
-      toast.error("Flash not available on this device.");
+      toast.error(tr("Flash not available on this device."));
     }
   }, [torchOn]);
 
@@ -115,7 +119,7 @@ const SnapScreen = () => {
       setCameraActive(true);
       document.dispatchEvent(new CustomEvent("davesnap-camera", { detail: true }));
     } catch {
-      toast.error("Camera access denied. Use upload instead.");
+      toast.error(tr("Camera access denied. Use upload instead."));
     }
   }, [stopCamera]);
 
@@ -166,7 +170,7 @@ const SnapScreen = () => {
       }
       navigate("/results", { state: { data, imageUrl: imageData, method }, replace: true });
     } catch (err: any) {
-      toast.error(err.message || "Failed to analyze food.");
+      toast.error(err.message || tr("Failed to analyze food."));
       navigate("/", { replace: true });
     }
   };
@@ -244,7 +248,7 @@ const SnapScreen = () => {
         {/* Zoom slider (right side, vertical) */}
         {zoomRange && (
           <div className="absolute right-5 top-1/2 -translate-y-1/2 z-[9999] flex flex-col items-center gap-2 bg-black/60 rounded-full px-2 py-4">
-            <span className="text-white text-[10px] font-label font-bold">{zoom.toFixed(1)}×</span>
+            <span className="text-white text-[10px] font-label font-bold">{zoom.toFixed(1)} {tr("×")} </span>
             <input
               type="range"
               min={zoomRange.min}
@@ -255,7 +259,7 @@ const SnapScreen = () => {
               className="h-32 w-1 appearance-none bg-white/30 rounded-full accent-hud-blue"
               style={{ writingMode: "vertical-lr" as any, WebkitAppearance: "slider-vertical" as any }}
             />
-            <span className="text-white text-[10px] font-label">{zoomRange.min.toFixed(1)}×</span>
+            <span className="text-white text-[10px] font-label">{zoomRange.min.toFixed(1)} {tr("×")} </span>
           </div>
         )}
 
@@ -265,7 +269,7 @@ const SnapScreen = () => {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <span className="px-3 py-1 rounded-full bg-black/60 text-white text-xs font-label font-bold uppercase tracking-wider">
-            {modeLabels[cameraMode] || "Photo"}
+            {modeLabels[cameraMode] || tr("Photo")}
           </span>
           <button onClick={() => { const next = facingMode === "environment" ? "user" : "environment"; setFacingMode(next); startCamera(next, cameraMode); }} className="w-11 h-11 rounded-full bg-black/60 flex items-center justify-center text-white active:scale-90 transition-transform">
             <SwitchCamera className="w-5 h-5" />
@@ -284,7 +288,7 @@ const SnapScreen = () => {
             <button
               onClick={toggleTorch}
               className={`absolute right-6 w-11 h-11 rounded-full flex items-center justify-center active:scale-90 transition-all ${torchOn ? "bg-hud-orange text-black" : "bg-black/60 text-white"}`}
-              aria-label="Toggle flash"
+              aria-label={tr("Toggle flash")}
             >
               {torchOn ? <Zap className="w-5 h-5" /> : <ZapOff className="w-5 h-5" />}
             </button>
@@ -303,10 +307,10 @@ const SnapScreen = () => {
         {/* Dashboard stats */}
         <div className="w-full grid grid-cols-2 gap-4 mb-10">
           <div className="bg-hud-card p-5 rounded-2xl flex flex-col gap-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Today's Goal</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label"> {tr("Today's Goal")} </span>
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-bold font-headline text-hud-text">{Math.max(goal - totals.calories, 0).toLocaleString()}</span>
-              <span className="text-xs text-hud-text-dim font-label">kcal left</span>
+              <span className="text-2xl font-bold font-headline text-hud-text">{Math.max(goal - totals.calories, 0).toLocaleString(getLocale())}</span>
+              <span className="text-xs text-hud-text-dim font-label"> {tr("kcal left")} </span>
             </div>
             <div className="mt-2 w-full h-1 bg-hud-card-high rounded-full overflow-hidden">
               <div className="h-full bg-gradient-to-r from-hud-blue to-hud-orange" style={{ width: `${Math.min((totals.calories / goal) * 100, 100)}%` }} />
@@ -316,11 +320,11 @@ const SnapScreen = () => {
             <div className="absolute -right-4 -top-4 opacity-10">
               <Mic className="w-16 h-16 text-hud-orange" />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Streak</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label"> {tr("Streak")} </span>
             <div className="flex items-center gap-2">
               <span className="text-2xl font-bold font-headline text-hud-text">🔥 {currentStreak}</span>
             </div>
-            <span className="text-[10px] text-hud-orange font-medium">{currentStreak > 0 ? "Keep it burning" : "Start today!"}</span>
+            <span className="text-[10px] text-hud-orange font-medium">{currentStreak > 0 ? tr("Keep it burning") : tr("Start today!")}</span>
           </div>
         </div>
 
@@ -333,28 +337,28 @@ const SnapScreen = () => {
           >
             <div className="absolute inset-0 bg-gradient-to-br from-hud-blue/10 to-transparent opacity-50" />
             <Camera className="w-14 h-14 text-hud-blue mb-2" />
-            <span className="text-3xl font-bold font-headline tracking-widest text-hud-text uppercase">SNAP</span>
+            <span className="text-3xl font-bold font-headline tracking-widest text-hud-text uppercase"> {tr("SNAP")} </span>
           </button>
         </div>
 
-        <p className="text-sm text-hud-text-dim mb-6 font-body">Tap to analyze macros</p>
+        <p className="text-sm text-hud-text-dim mb-6 font-body"> {tr("Tap to analyze macros")} </p>
 
         {/* 5 Input methods in grid */}
         <div className="w-full grid grid-cols-3 gap-3 mb-6">
           <button onClick={() => setShowBarcode(true)}
             className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <Barcode className="w-6 h-6 text-hud-blue" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Barcode</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label"> {tr("Barcode")} </span>
           </button>
           <button onClick={() => fileInputRef.current?.click()}
             className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <Upload className="w-6 h-6 text-hud-blue" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Upload</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label"> {tr("Upload")} </span>
           </button>
           <button onClick={() => setShowVoice(true)}
             className="flex flex-col items-center gap-2 px-4 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <Mic className="w-6 h-6 text-hud-orange" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Voice</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label"> {tr("Voice")} </span>
           </button>
         </div>
 
@@ -362,38 +366,38 @@ const SnapScreen = () => {
           <button onClick={() => startCamera(facingMode, "recipe")}
             className="flex flex-col items-center gap-2 px-2 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <BookOpen className="w-5 h-5 text-hud-blue" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Recipe</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label"> {tr("Recipe")} </span>
           </button>
           <button onClick={() => startCamera(facingMode, "menu")}
             className="flex flex-col items-center gap-2 px-2 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <UtensilsCrossed className="w-5 h-5 text-hud-orange" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Menu</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label"> {tr("Menu")} </span>
           </button>
           <button onClick={() => navigate("/local-foods")}
             className="flex flex-col items-center gap-2 px-2 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <span className="text-2xl leading-none">🇨🇲</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Local</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label"> {tr("Local")} </span>
           </button>
           <button onClick={() => navigate("/budget-meals")}
             className="flex flex-col items-center gap-2 px-2 py-4 bg-hud-card rounded-2xl hover:bg-hud-card-high transition-colors active:scale-95">
             <span className="text-2xl leading-none">💰</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label">Budget</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-hud-text-dim font-label"> {tr("Budget")} </span>
           </button>
         </div>
 
         {/* Macro quick glance */}
         <div className="w-full grid grid-cols-3 gap-3">
           <div className="bg-hud-card-low p-3 rounded-2xl flex flex-col items-center justify-center text-center">
-            <span className="text-[10px] font-bold uppercase text-hud-text-dim font-label mb-1">Protein</span>
-            <span className="text-sm font-bold font-headline text-hud-blue">{totals.protein.toFixed(0)}g</span>
+            <span className="text-[10px] font-bold uppercase text-hud-text-dim font-label mb-1"> {tr("Protein")} </span>
+            <span className="text-sm font-bold font-headline text-hud-blue">{totals.protein.toFixed(0)} {tr("g")} </span>
           </div>
           <div className="bg-hud-card-low p-3 rounded-2xl flex flex-col items-center justify-center text-center">
-            <span className="text-[10px] font-bold uppercase text-hud-text-dim font-label mb-1">Carbs</span>
-            <span className="text-sm font-bold font-headline text-hud-orange">{totals.carbs.toFixed(0)}g</span>
+            <span className="text-[10px] font-bold uppercase text-hud-text-dim font-label mb-1"> {tr("Carbs")} </span>
+            <span className="text-sm font-bold font-headline text-hud-orange">{totals.carbs.toFixed(0)} {tr("g")} </span>
           </div>
           <div className="bg-hud-card-low p-3 rounded-2xl flex flex-col items-center justify-center text-center">
-            <span className="text-[10px] font-bold uppercase text-hud-text-dim font-label mb-1">Fats</span>
-            <span className="text-sm font-bold font-headline text-hud-blue-light">{totals.fat.toFixed(0)}g</span>
+            <span className="text-[10px] font-bold uppercase text-hud-text-dim font-label mb-1"> {tr("Fats")} </span>
+            <span className="text-sm font-bold font-headline text-hud-blue-light">{totals.fat.toFixed(0)} {tr("g")} </span>
           </div>
         </div>
 

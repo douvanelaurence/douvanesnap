@@ -1,8 +1,12 @@
+import { getLocale } from "@/lib/i18n";
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { useDailyLog } from "@/hooks/useDailyLog";
 import { Flame, Drumstick, Wheat, Droplets } from "lucide-react";
 
 const DailyLog = () => {
+  useTranslation();
   const { logs, totals, isLoading } = useDailyLog();
 
   if (isLoading) return null;
@@ -17,24 +21,20 @@ const DailyLog = () => {
       {/* Daily totals */}
       <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="font-heading font-semibold text-sm text-muted-foreground uppercase tracking-wider">
-          Today's Total
-        </h3>
+           {tr("Today's Total")} </h3>
         <div className="flex items-baseline gap-2 justify-center">
           <span className="text-5xl font-heading font-bold text-gradient-primary">
             {totals.calories}
           </span>
-          <span className="text-muted-foreground text-sm">cal</span>
+          <span className="text-muted-foreground text-sm"> {tr("cal")} </span>
         </div>
         <div className="flex justify-center gap-4 text-xs">
           <span className="flex items-center gap-1 text-primary">
-            <Drumstick className="w-3 h-3" /> {totals.protein.toFixed(0)}g
-          </span>
+            <Drumstick className="w-3 h-3" /> {totals.protein.toFixed(0)} {tr("g")} </span>
           <span className="flex items-center gap-1 text-blue-400">
-            <Wheat className="w-3 h-3" /> {totals.carbs.toFixed(0)}g
-          </span>
+            <Wheat className="w-3 h-3" /> {totals.carbs.toFixed(0)} {tr("g")} </span>
           <span className="flex items-center gap-1 text-amber-400">
-            <Droplets className="w-3 h-3" /> {totals.fat.toFixed(0)}g
-          </span>
+            <Droplets className="w-3 h-3" /> {totals.fat.toFixed(0)} {tr("g")} </span>
         </div>
       </div>
 
@@ -60,7 +60,7 @@ const DailyLog = () => {
                 {log.food_name}
               </p>
               <p className="text-xs text-muted-foreground">
-                {new Date(log.created_at).toLocaleTimeString([], {
+                {new Date(log.created_at).toLocaleTimeString(getLocale(), {
                   hour: "2-digit",
                   minute: "2-digit",
                 })}
@@ -70,7 +70,7 @@ const DailyLog = () => {
               <p className="font-heading font-bold text-primary text-lg">
                 {log.calories}
               </p>
-              <p className="text-[10px] text-muted-foreground">cal</p>
+              <p className="text-[10px] text-muted-foreground"> {tr("cal")} </p>
             </div>
           </motion.div>
         ))}

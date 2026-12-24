@@ -1,3 +1,6 @@
+import { getLocale } from "@/lib/i18n";
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Flame } from "lucide-react";
 import TopBar from "@/components/TopBar";
@@ -16,6 +19,7 @@ const achievements = [
 ];
 
 const StreakScreen = () => {
+  useTranslation();
   const { currentStreak, weekDays } = useStreak();
   const { logs, totals } = useDailyLog();
   const totalSnaps = logs.length; // For achievements, we'd normally query all-time
@@ -33,27 +37,26 @@ const StreakScreen = () => {
           <div className="relative w-36 h-36 rounded-full bg-hud-card flex flex-col items-center justify-center border-4 border-hud-orange/30">
             <Flame className="w-10 h-10 text-hud-orange mb-1" fill="currentColor" />
             <span className="font-headline text-4xl font-bold text-hud-text">{currentStreak}</span>
-            <span className="font-label text-[10px] font-bold uppercase tracking-wider text-hud-text-dim">Day Streak</span>
+            <span className="font-label text-[10px] font-bold uppercase tracking-wider text-hud-text-dim"> {tr("Day Streak")} </span>
           </div>
         </div>
 
         <h1 className="font-headline text-2xl font-bold text-hud-text mb-2">
-          {currentStreak > 0 ? "Keep it burning! 🔥" : "Start your streak!"}
+          {currentStreak > 0 ? tr("Keep it burning! 🔥") : tr("Start your streak!")}
         </h1>
         <p className="text-hud-text-dim text-sm text-center mb-8 max-w-[280px]">
-          Log at least one meal every day to build your streak. Consistency is key.
-        </p>
+           {tr("Log at least one meal every day to build your streak. Consistency is key.")} </p>
 
         {/* Weekly grid */}
         <div className="w-full bg-hud-card p-5 rounded-2xl mb-8">
-          <h3 className="font-label text-xs font-bold uppercase tracking-wider text-hud-text-dim mb-4">This Week</h3>
+          <h3 className="font-label text-xs font-bold uppercase tracking-wider text-hud-text-dim mb-4"> {tr("This Week")} </h3>
           <div className="flex justify-between">
             {dayLabels.map((day, i) => {
               const completed = weekDays[i];
               const isToday = i === todayIdx;
               return (
-                <div key={day} className="flex flex-col items-center gap-2">
-                  <span className="text-[10px] font-label text-hud-text-dim">{day}</span>
+                <div key={new Date(2024, 0, 1 + i).toLocaleDateString(getLocale(), { weekday: "short" })} className="flex flex-col items-center gap-2">
+                  <span className="text-[10px] font-label text-hud-text-dim">{new Date(2024, 0, 1 + i).toLocaleDateString(getLocale(), { weekday: "short" })}</span>
                   <div className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
                     completed ? "bg-hud-orange text-white" :
                     isToday ? "bg-hud-blue/20 border-2 border-hud-blue animate-pulse" :
@@ -69,11 +72,11 @@ const StreakScreen = () => {
           </div>
         </div>
 
-        <p className="text-hud-text-dim text-xs text-center italic mb-8">Keep snapping, keep winning. 💪</p>
+        <p className="text-hud-text-dim text-xs text-center italic mb-8"> {tr("Keep snapping, keep winning. 💪")} </p>
 
         {/* Achievements */}
         <div className="w-full space-y-3">
-          <h3 className="font-headline text-lg font-bold text-hud-text mb-4">Achievements</h3>
+          <h3 className="font-headline text-lg font-bold text-hud-text mb-4"> {tr("Achievements")} </h3>
           {achievements.map((a) => {
             const unlocked = a.check(totalSnaps, currentStreak, totalCal);
             return (
@@ -85,10 +88,10 @@ const StreakScreen = () => {
               >
                 <span className={`text-2xl ${!unlocked ? "grayscale" : ""}`}>{a.icon}</span>
                 <div className="flex-1">
-                  <p className="font-headline font-bold text-hud-text">{a.label}</p>
-                  <p className="font-label text-xs text-hud-text-dim">{a.desc}</p>
+                  <p className="font-headline font-bold text-hud-text">{tr(a.label)}</p>
+                  <p className="font-label text-xs text-hud-text-dim">{tr(a.desc)}</p>
                 </div>
-                {unlocked && <span className="text-hud-blue font-label text-xs font-bold uppercase">✓ Unlocked</span>}
+                {unlocked && <span className="text-hud-blue font-label text-xs font-bold uppercase"> {tr("✓ Unlocked")} </span>}
               </div>
             );
           })}

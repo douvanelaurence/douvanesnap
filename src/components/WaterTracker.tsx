@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Droplets, Plus } from "lucide-react";
 import { useWaterLog } from "@/hooks/useWaterLog";
@@ -5,6 +7,7 @@ import { useWaterLog } from "@/hooks/useWaterLog";
 const GOAL = 8;
 
 const WaterTracker = () => {
+  useTranslation();
   const { glasses, addGlass } = useWaterLog();
   const pct = Math.min((glasses / GOAL) * 100, 100);
 
@@ -13,7 +16,7 @@ const WaterTracker = () => {
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Droplets className="w-5 h-5 text-hud-blue" />
-          <span className="font-label text-xs font-bold uppercase tracking-wider text-hud-text-dim">Water</span>
+          <span className="font-label text-xs font-bold uppercase tracking-wider text-hud-text-dim"> {tr("Water")} </span>
         </div>
         <span className="font-headline font-bold text-hud-text">{glasses}/{GOAL} 💧</span>
       </div>

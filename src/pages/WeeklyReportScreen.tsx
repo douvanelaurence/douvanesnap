@@ -1,3 +1,6 @@
+import { getLocale } from "@/lib/i18n";
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -8,13 +11,14 @@ import { useProfile } from "@/hooks/useProfile";
 import { toast } from "sonner";
 
 const WeeklyReportScreen = () => {
+  const { i18n } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { profile } = useProfile();
   const goal = profile?.daily_goal_kcal || 2000;
 
   const { data: report } = useQuery({
-    queryKey: ["weekly-report", user?.id],
+    queryKey: ["weekly-report", user?.id, i18n.language],
     queryFn: async () => {
       if (!user) return null;
       const now = new Date();
@@ -48,7 +52,7 @@ const WeeklyReportScreen = () => {
       logs.forEach((l) => { foodCount[l.food_name] = (foodCount[l.food_name] || 0) + 1; });
       const topFood = Object.entries(foodCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
 
-      return { avgCal, bestDay: new Date(bestDay + "T00:00:00").toLocaleDateString(undefined, { weekday: "long" }), topFood, totalSnaps: logs.length };
+      return { avgCal, bestDay: new Date(bestDay + "T00:00:00").toLocaleDateString(getLocale(), { weekday: "long" }), topFood, totalSnaps: logs.length };
     },
     enabled: !!user,
   });
@@ -64,7 +68,7 @@ const WeeklyReportScreen = () => {
         });
       } catch { /* cancelled */ }
     } else {
-      toast.info("Share not supported on this device");
+      toast.info(tr("Share not supported on this device"));
     }
   };
 
@@ -74,7 +78,7 @@ const WeeklyReportScreen = () => {
         <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full bg-hud-card flex items-center justify-center text-hud-text-dim hover:text-hud-text active:scale-95">
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-xl font-headline font-bold text-hud-text">Weekly Report</h1>
+        <h1 className="text-xl font-headline font-bold text-hud-text"> {tr("Weekly Report")} </h1>
       </div>
 
       {/* Calorie ring */}
@@ -93,7 +97,7 @@ const WeeklyReportScreen = () => {
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-3xl font-headline font-bold text-hud-text">{report?.avgCal || 0}</span>
-            <span className="text-xs text-hud-text-dim font-label uppercase">avg kcal/day</span>
+            <span className="text-xs text-hud-text-dim font-label uppercase"> {tr("avg kcal/day")} </span>
           </div>
         </div>
       </div>
@@ -109,7 +113,7 @@ const WeeklyReportScreen = () => {
           <div key={s.label} className="bg-hud-card p-4 rounded-2xl">
             <div className="flex items-center gap-2 mb-2">
               <span>{s.icon}</span>
-              <span className="text-[10px] font-label font-bold uppercase tracking-wider text-hud-text-dim">{s.label}</span>
+              <span className="text-[10px] font-label font-bold uppercase tracking-wider text-hud-text-dim">{tr(s.label)}</span>
             </div>
             <p className="font-headline font-bold text-hud-text truncate">{s.value}</p>
           </div>
@@ -119,8 +123,7 @@ const WeeklyReportScreen = () => {
       {/* Share */}
       <button onClick={handleShare}
         className="w-full py-4 rounded-2xl bg-gradient-to-r from-hud-blue to-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95">
-        <Share2 className="w-4 h-4" /> Share Report
-      </button>
+        <Share2 className="w-4 h-4" />  {tr("Share Report")} </button>
     </motion.div>
   );
 };

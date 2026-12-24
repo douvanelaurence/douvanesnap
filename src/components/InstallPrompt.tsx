@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Download, X } from "lucide-react";
@@ -11,6 +13,7 @@ interface BeforeInstallPromptEvent extends Event {
 const LS_KEY = "davesnap_install_dismissed";
 
 export default function InstallPrompt() {
+  useTranslation();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [show, setShow] = useState(false);
 
@@ -70,18 +73,14 @@ export default function InstallPrompt() {
             </div>
             <div className="flex-1">
               <h3 className="font-headline font-bold text-foreground text-base">
-                Add DaveSnap to your home screen
-              </h3>
+                 {tr("Add DaveSnap to your home screen")} </h3>
               <p className="text-muted-foreground text-sm mt-1">
-                Get the full app experience — no App Store needed
-              </p>
+                 {tr("Get the full app experience — no App Store needed")} </p>
               <div className="flex gap-3 mt-4">
                 <Button onClick={handleInstall} size="sm" className="bg-primary hover:bg-primary/90">
-                  Install now
-                </Button>
+                   {tr("Install now")} </Button>
                 <Button onClick={handleDismiss} variant="ghost" size="sm" className="text-muted-foreground">
-                  Not now
-                </Button>
+                   {tr("Not now")} </Button>
               </div>
             </div>
           </div>

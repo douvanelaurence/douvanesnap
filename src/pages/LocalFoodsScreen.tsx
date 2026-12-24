@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Search, ArrowLeft, Plus, MapPin } from "lucide-react";
@@ -7,6 +9,7 @@ import { useDailyLog } from "@/hooks/useDailyLog";
 import { toast } from "sonner";
 
 const LocalFoodsScreen = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { addMeal } = useDailyLog();
   const [search, setSearch] = useState("");
@@ -43,13 +46,13 @@ const LocalFoodsScreen = () => {
           <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full bg-hud-card flex items-center justify-center">
             <ArrowLeft className="w-5 h-5 text-hud-text" />
           </button>
-          <h1 className="text-xl font-bold font-headline text-hud-text">🇨🇲 Local Foods</h1>
+          <h1 className="text-xl font-bold font-headline text-hud-text"> {tr("🇨🇲 Local Foods")} </h1>
         </div>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-hud-text-dim" />
           <input
             type="text"
-            placeholder="Search dishes, ingredients, regions..."
+            placeholder={tr("Search dishes, ingredients, regions...")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-3 bg-hud-card rounded-2xl text-sm text-hud-text placeholder:text-hud-text-dim font-body focus:outline-none focus:ring-2 focus:ring-hud-blue/50"
@@ -99,16 +102,15 @@ const LocalFoodsScreen = () => {
                   <span className="text-[10px] text-hud-text-dim ml-1">kcal</span>
                 </div>
                 <div className="flex gap-2 text-[10px] font-label">
-                  <span className="text-hud-orange">{food.protein_g}g P</span>
-                  <span className="text-hud-blue">{food.carbs_g}g C</span>
-                  <span className="text-hud-text-dim">{food.fat_g}g F</span>
+                  <span className="text-hud-orange">{food.protein_g} {tr("g P")} </span>
+                  <span className="text-hud-blue">{food.carbs_g} {tr("g C")} </span>
+                  <span className="text-hud-text-dim">{food.fat_g} {tr("g F")} </span>
                 </div>
                 <button
                   onClick={() => handleAdd(food)}
                   className="mt-1 flex items-center gap-1 px-3 py-1.5 bg-hud-blue/10 hover:bg-hud-blue/20 rounded-full text-hud-blue text-xs font-bold transition-colors active:scale-95"
                 >
-                  <Plus className="w-3 h-3" /> Add
-                </button>
+                  <Plus className="w-3 h-3" />  {tr("Add")} </button>
               </div>
             </div>
           </motion.div>
@@ -116,7 +118,7 @@ const LocalFoodsScreen = () => {
 
         {filtered.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-hud-text-dim text-sm">No dishes found for "{search}"</p>
+            <p className="text-hud-text-dim text-sm"> {tr("No dishes found for \"")} {search}"</p>
           </div>
         )}
       </div>

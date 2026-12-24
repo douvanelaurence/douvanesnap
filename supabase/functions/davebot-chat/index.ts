@@ -1,15 +1,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { GatewayError } from "npm:@lovable.dev/ai-gateway@0.3.8";
+import { chatInput, chatInLanguage } from "../_shared/language-chat.ts";
 
 const SYSTEM_PROMPT = `You are DaveBot, a friendly nutrition assistant for Cameroon. You are an expert in Cameroonian cuisine (Ndolé, Eru, Poulet DG, Achu, Mbongo, Koki, Fufu, Bobolo, Okok, Kondre, Pepper soup, Plantains, Suya, Egusi, Mafé, etc.), health, recipes and motivation.
 
 RULES:
-- Reply in French by default. Switch to English ONLY if the user writes in English.
+- Reply in the user's selected app language.
 - Use the user's profile, daily goal and recent meal history (provided below) to give PERSONALIZED advice.
 - Keep responses under 150 words. Be warm, encouraging, use emojis sparingly.
 - Special commands the user may send:
@@ -47,18 +45,13 @@ Deno.serve(async (req) => {
     }
     const userId = claimsData.claims.sub;
 
-    const { messages, lang } = await req.json();
-    if (!Array.isArray(messages) || messages.length === 0) {
-      return new Response(JSON.stringify({ error: "messages required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+    const parsed = chatInput.safeParse(await req.json());
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: "Invalid chat input" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const language: "fr" | "en" = lang === "en" ? "en" : "fr";
-    const langInstruction =
-      language === "en"
-        ? "LANGUAGE OVERRIDE: The user has explicitly chosen English. ALWAYS reply in English regardless of what language the user types in."
-        : "LANGUAGE OVERRIDE: The user has explicitly chosen French. ALWAYS reply in French regardless of what language the user types in.";
+    const { messages, lang: language } = parsed.data;
 
     // Build personalization context: profile + today's logs + streak
     const today = new Date().toISOString().slice(0, 10);
@@ -98,49 +91,17 @@ Deno.serve(async (req) => {
         : "- No meals logged today",
     ].join("\n");
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
-
-    const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "system", content: langInstruction },
-          { role: "system", content: contextLines },
-          ...messages,
-        ],
-      }),
-    });
-
-    if (!aiResp.ok) {
-      if (aiResp.status === 429) {
-        return new Response(JSON.stringify({ error: "Trop de requêtes, réessayez dans un instant." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (aiResp.status === 402) {
-        return new Response(JSON.stringify({ error: "Crédits IA épuisés. Ajoutez des crédits dans votre workspace Lovable." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const t = await aiResp.text();
-      console.error("AI gateway error", aiResp.status, t);
-      return new Response(JSON.stringify({ error: "AI gateway error" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    let reply: string;
+    try {
+      reply = await chatInLanguage(SYSTEM_PROMPT, contextLines, messages, language);
+    } catch (error) {
+      console.error("Assistant generation failed", error instanceof GatewayError ? { code: error.code, ids: error.ids } : error);
+      const status = error instanceof GatewayError ? error.httpStatus || 500 : 500;
+      const message = language === "en"
+        ? (status === 429 ? "Too many requests. Please try again shortly." : status === 402 ? "AI credits are exhausted." : "The assistant could not answer. Please try again.")
+        : (status === 429 ? "Trop de requêtes. Réessayez dans un instant." : status === 402 ? "Crédits IA épuisés." : "L'assistant n'a pas pu répondre. Réessayez.");
+      return new Response(JSON.stringify({ error: message }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-
-    const data = await aiResp.json();
-    const reply: string = data?.choices?.[0]?.message?.content ?? "Désolé, je n'ai pas de réponse.";
 
     return new Response(JSON.stringify({ reply }), {
       status: 200,

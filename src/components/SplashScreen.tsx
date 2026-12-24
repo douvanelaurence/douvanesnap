@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera } from "lucide-react";
@@ -5,6 +7,7 @@ import { Camera } from "lucide-react";
 const SS_KEY = "davesnap_splash_shown";
 
 export default function SplashScreen() {
+  useTranslation();
   const [visible, setVisible] = useState(() => {
     // Only show once per session
     if (sessionStorage.getItem(SS_KEY)) return false;
@@ -42,8 +45,7 @@ export default function SplashScreen() {
               DaveSnap
             </h1>
             <p className="text-muted-foreground text-sm tracking-widest uppercase">
-              Snap. Track. Thrive.
-            </p>
+               {tr("Snap. Track. Thrive.")} </p>
           </motion.div>
         </motion.div>
       )}

@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Plus, Search, Wallet, WifiOff } from "lucide-react";
@@ -35,6 +37,7 @@ function loadCachedMeals(): BudgetMeal[] {
 }
 
 const BudgetMealsScreen = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { addMeal } = useDailyLog();
   const { isOnline, addToQueue } = useOfflineSync();
@@ -101,11 +104,10 @@ const BudgetMealsScreen = () => {
           <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full bg-hud-card flex items-center justify-center">
             <ArrowLeft className="w-5 h-5 text-hud-text" />
           </button>
-          <h1 className="text-xl font-bold font-headline text-hud-text">💰 Budget Meals</h1>
+          <h1 className="text-xl font-bold font-headline text-hud-text"> {tr("💰 Budget Meals")} </h1>
           {!isOnline && (
             <span className="ml-auto flex items-center gap-1 px-2 py-1 rounded-full bg-hud-orange/15 text-hud-orange text-[10px] font-label font-bold">
-              <WifiOff className="w-3 h-3" /> Offline
-            </span>
+              <WifiOff className="w-3 h-3" />  {tr("Offline")} </span>
           )}
         </div>
 
@@ -113,7 +115,7 @@ const BudgetMealsScreen = () => {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-hud-text-dim" />
           <input
             type="text"
-            placeholder="Search budget meals..."
+            placeholder={tr("Search budget meals...")}
             value={search}
             onChange={(e) => setPrefs((p) => ({ ...p, search: e.target.value }))}
             className="w-full pl-10 pr-4 py-3 bg-hud-card rounded-2xl text-sm text-hud-text placeholder:text-hud-text-dim font-body focus:outline-none focus:ring-2 focus:ring-hud-orange/50"
@@ -123,7 +125,7 @@ const BudgetMealsScreen = () => {
         <div className="flex items-center justify-between bg-hud-card rounded-2xl px-4 py-2">
           <div className="flex items-center gap-2">
             <Wallet className="w-4 h-4 text-hud-orange" />
-            <span className="text-xs font-label text-hud-text-dim">Max budget</span>
+            <span className="text-xs font-label text-hud-text-dim"> {tr("Max budget")} </span>
           </div>
           <span className="text-sm font-headline font-bold text-hud-orange">{maxPrice} FCFA</span>
         </div>
@@ -156,11 +158,11 @@ const BudgetMealsScreen = () => {
                     <p className="text-xs text-hud-text-dim">{m.name}</p>
                   </div>
                 </div>
-                <p className="text-[11px] text-hud-text-dim font-body italic mt-2">💡 {m.tip}</p>
+                <p className="text-[11px] text-hud-text-dim font-body italic mt-2">💡 {tr(m.tip)}</p>
                 <div className="flex gap-2 mt-2 text-[10px] font-label">
-                  <span className="text-hud-orange">{m.protein_g}g P</span>
-                  <span className="text-hud-blue">{m.carbs_g}g C</span>
-                  <span className="text-hud-text-dim">{m.fat_g}g F</span>
+                  <span className="text-hud-orange">{m.protein_g} {tr("g P")} </span>
+                  <span className="text-hud-blue">{m.carbs_g} {tr("g C")} </span>
+                  <span className="text-hud-text-dim">{m.fat_g} {tr("g F")} </span>
                 </div>
               </div>
               <div className="flex flex-col items-end gap-2 flex-shrink-0">
@@ -175,8 +177,7 @@ const BudgetMealsScreen = () => {
                   onClick={() => handleAdd(m)}
                   className="flex items-center gap-1 px-3 py-1.5 bg-hud-blue/10 hover:bg-hud-blue/20 rounded-full text-hud-blue text-xs font-bold transition-colors active:scale-95"
                 >
-                  <Plus className="w-3 h-3" /> Add
-                </button>
+                  <Plus className="w-3 h-3" />  {tr("Add")} </button>
               </div>
             </div>
           </motion.div>
@@ -184,7 +185,7 @@ const BudgetMealsScreen = () => {
 
         {filtered.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-hud-text-dim text-sm">No meals match your filter</p>
+            <p className="text-hud-text-dim text-sm"> {tr("No meals match your filter")} </p>
           </div>
         )}
       </div>

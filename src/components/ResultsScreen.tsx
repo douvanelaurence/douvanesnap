@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -24,6 +26,7 @@ const cuisineBadges: Record<string, { icon: string; label: string; color: string
 };
 
 const ResultsScreen = () => {
+  useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const { addMeal } = useDailyLog();
@@ -76,7 +79,7 @@ const ResultsScreen = () => {
         trackEvent("meal_shared", { food_name: data.food_name, calories: data.calories });
       } catch { /* cancelled */ }
     } else {
-      toast.info("Share not supported on this device");
+      toast.info(tr("Share not supported on this device"));
     }
   };
 
@@ -112,9 +115,9 @@ const ResultsScreen = () => {
       setData(newData as NutritionData);
       setShowCorrection(false);
       setCorrectionName("");
-      toast.success("Re-analyzed as Cameroonian dish! 🇨🇲");
+      toast.success(tr("Re-analyzed as Cameroonian dish! 🇨🇲"));
     } catch (err: any) {
-      toast.error(err.message || "Failed to re-analyze");
+      toast.error(err.message || tr("Failed to re-analyze"));
     } finally {
       setIsReanalyzing(false);
     }
@@ -130,11 +133,11 @@ const ResultsScreen = () => {
       {/* Input method + cuisine badges */}
       <div className="flex justify-center gap-2 flex-wrap">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-hud-card text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider">
-          {badge.icon} {badge.label}
+          {badge.icon} {tr(badge.label)}
         </span>
         {data.cuisine_type && cuisineBadges[data.cuisine_type] && (
           <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-label font-bold uppercase tracking-wider ${cuisineBadges[data.cuisine_type].color}`}>
-            {cuisineBadges[data.cuisine_type].icon} {cuisineBadges[data.cuisine_type].label}
+            {cuisineBadges[data.cuisine_type].icon} {tr(cuisineBadges[data.cuisine_type].label)}
           </span>
         )}
       </div>
@@ -168,9 +171,8 @@ const ResultsScreen = () => {
                 className="w-full bg-hud-orange/10 border border-hud-orange/20 p-4 rounded-2xl text-center active:scale-[0.98] transition-all"
               >
                 <p className="text-sm font-headline font-bold text-hud-orange">
-                  Is this a Cameroonian dish? Tell us! 🇨🇲
-                </p>
-                <p className="text-xs text-hud-text-dim mt-1">Tap to correct the dish name for better accuracy</p>
+                   {tr("Is this a Cameroonian dish? Tell us! 🇨🇲")} </p>
+                <p className="text-xs text-hud-text-dim mt-1"> {tr("Tap to correct the dish name for better accuracy")} </p>
               </button>
             ) : (
               <motion.div
@@ -179,14 +181,13 @@ const ResultsScreen = () => {
                 className="bg-hud-card border border-hud-orange/20 p-4 rounded-2xl space-y-3"
               >
                 <p className="text-xs font-label font-bold text-hud-orange uppercase tracking-wider">
-                  🇨🇲 What's this dish called?
-                </p>
+                   {tr("🇨🇲 What's this dish called?")} </p>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={correctionName}
                     onChange={(e) => setCorrectionName(e.target.value)}
-                    placeholder="e.g. Ndolé, Poulet DG, Eru..."
+                    placeholder={tr("e.g. Ndolé, Poulet DG, Eru...")}
                     className="flex-1 px-4 py-3 bg-hud-card-high rounded-xl text-sm text-hud-text placeholder:text-hud-text-dim font-body focus:outline-none focus:ring-2 focus:ring-hud-orange/50"
                     disabled={isReanalyzing}
                     onKeyDown={(e) => e.key === "Enter" && handleReanalyze()}
@@ -200,8 +201,7 @@ const ResultsScreen = () => {
                   </button>
                 </div>
                 <button onClick={() => setShowCorrection(false)} className="text-xs text-hud-text-dim hover:text-hud-text">
-                  Cancel
-                </button>
+                   {tr("Cancel")} </button>
               </motion.div>
             )}
           </motion.div>
@@ -212,8 +212,7 @@ const ResultsScreen = () => {
       {isMenu ? (
         <div className="space-y-3">
           <h3 className="font-headline text-sm font-bold text-hud-text-dim uppercase tracking-wider">
-            Menu Items — tap to add
-          </h3>
+             {tr("Menu Items — tap to add")} </h3>
           <div className="space-y-2 max-h-[400px] overflow-y-auto">
             {data.dishes?.map((dish: any, i: number) => (
               <motion.button
@@ -227,13 +226,13 @@ const ResultsScreen = () => {
                 <div className="flex-1 min-w-0">
                   <p className="font-headline font-bold text-hud-text text-sm truncate">{dish.dish_name}</p>
                   <div className="flex gap-2 mt-1">
-                    <span className="text-[10px] font-label text-hud-orange">{dish.protein_g}g P</span>
-                    <span className="text-[10px] font-label text-hud-blue">{dish.carbs_g}g C</span>
-                    <span className="text-[10px] font-label text-hud-text-dim">{dish.fat_g}g F</span>
+                    <span className="text-[10px] font-label text-hud-orange">{dish.protein_g} {tr("g P")} </span>
+                    <span className="text-[10px] font-label text-hud-blue">{dish.carbs_g} {tr("g C")} </span>
+                    <span className="text-[10px] font-label text-hud-text-dim">{dish.fat_g} {tr("g F")} </span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className="font-headline font-bold text-hud-blue">{dish.estimated_calories} cal</span>
+                  <span className="font-headline font-bold text-hud-blue">{dish.estimated_calories}  {tr("cal")} </span>
                   <Plus className="w-4 h-4 text-hud-blue" />
                 </div>
               </motion.button>
@@ -271,7 +270,7 @@ const ResultsScreen = () => {
               <button
                 onClick={() => setEditingCalories(true)}
                 className="inline-flex items-center gap-2 group"
-                aria-label="Edit calories manually"
+                aria-label={tr("Edit calories manually")}
               >
                 <motion.p
                   key={adjusted.calories}
@@ -285,14 +284,13 @@ const ResultsScreen = () => {
                 <Pencil className="w-4 h-4 text-hud-text-dim group-hover:text-hud-blue transition-colors" />
               </button>
             )}
-            <p className="text-hud-text-dim text-sm mt-1 font-label uppercase tracking-wider">calories</p>
+            <p className="text-hud-text-dim text-sm mt-1 font-label uppercase tracking-wider"> {tr("calories")} </p>
           </div>
 
           {/* Portion size selector */}
           <div className="space-y-2">
             <p className="text-center text-[10px] font-label font-bold uppercase tracking-wider text-hud-text-dim">
-              Portion Size
-            </p>
+               {tr("Portion Size")} </p>
             <div className="flex gap-2 justify-center">
               {([
                 { v: "S", label: "Small", mult: "×0.7" },
@@ -311,7 +309,7 @@ const ResultsScreen = () => {
                       : "bg-hud-card text-hud-text-dim hover:bg-hud-card-high"
                   }`}
                 >
-                  <span>{p.label}</span>
+                  <span>{tr(p.label)}</span>
                   <span className="text-[9px] opacity-80">{p.mult}</span>
                 </button>
               ))}
@@ -328,8 +326,8 @@ const ResultsScreen = () => {
                 transition={{ delay: 0.3 + i * 0.1 }}
                 className="flex flex-col items-center px-5 py-3 rounded-2xl bg-hud-card"
               >
-                <span className={`text-2xl font-headline font-bold ${macro.color}`}>{macro.value}g</span>
-                <span className="text-xs text-hud-text-dim font-label">{macro.label}</span>
+                <span className={`text-2xl font-headline font-bold ${macro.color}`}>{macro.value} {tr("g")} </span>
+                <span className="text-xs text-hud-text-dim font-label">{tr(macro.label)}</span>
               </motion.div>
             ))}
           </div>
@@ -338,7 +336,7 @@ const ResultsScreen = () => {
           {method === "recipe" && data.servings && (
             <div className="text-center bg-hud-card p-3 rounded-2xl">
               <p className="text-hud-text-dim text-xs font-label">
-                {data.servings} servings • <span className="text-hud-blue font-bold">{data.calories_per_serving} kcal/serving</span>
+                {data.servings}  {tr("servings •")} <span className="text-hud-blue font-bold">{data.calories_per_serving}  {tr("kcal/serving")} </span>
               </p>
             </div>
           )}
@@ -348,7 +346,7 @@ const ResultsScreen = () => {
             <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-label font-bold ${
               data.confidence === "high" ? "bg-hud-blue/10 text-hud-blue" : "bg-hud-orange/10 text-hud-orange"
             }`}>
-              {data.confidence === "high" ? "✓ High confidence" : "⚠️ Estimated"}
+              {data.confidence === "high" ? tr("✓ High confidence") : tr("⚠️ Estimated")}
             </span>
           </div>
 
@@ -356,8 +354,7 @@ const ResultsScreen = () => {
           {data.ingredients && <IngredientsBreakdown ingredients={data.ingredients} />}
 
           <p className="text-hud-text-dim text-xs text-center italic">
-            Estimates based on visual analysis — portions may vary
-          </p>
+             {tr("Estimates based on visual analysis — portions may vary")} </p>
         </>
       )}
 
@@ -365,15 +362,13 @@ const ResultsScreen = () => {
       <div className="mt-auto pt-4 space-y-3">
         <button onClick={handleShare}
           className="w-full py-3 rounded-2xl border border-hud-outline/30 text-hud-text-dim font-headline font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-hud-card transition-colors active:scale-95">
-          <Share2 className="w-4 h-4" /> Share
-        </button>
+          <Share2 className="w-4 h-4" />  {tr("Share")} </button>
         <button
           onClick={() => navigate("/")}
           className="w-full py-4 rounded-2xl bg-gradient-to-r from-hud-blue to-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95"
         >
           <RotateCcw className="w-5 h-5" />
-          Snap Another
-        </button>
+           {tr("Snap Another")} </button>
       </div>
     </motion.div>
   );

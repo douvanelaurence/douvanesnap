@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/hooks/useTheme";
 
 const presets = [
@@ -12,11 +14,12 @@ const presets = [
 ];
 
 const ThemeCustomizer = () => {
+  useTranslation();
   const { bgColor, setTheme } = useTheme();
 
   return (
     <div className="space-y-4">
-      <h3 className="text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider">Choose your theme</h3>
+      <h3 className="text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider"> {tr("Choose your theme")} </h3>
       
       {/* Preset swatches */}
       <div className="flex flex-wrap gap-3">
@@ -28,7 +31,7 @@ const ThemeCustomizer = () => {
               bgColor === p.hex ? "ring-2 ring-hud-blue ring-offset-2 ring-offset-hud-surface scale-110" : "hover:scale-105"
             }`}
             style={{ backgroundColor: p.hex, border: p.hex === "#000000" ? "1px solid #333" : undefined }}
-            title={p.label}
+            title={tr(p.label)}
           >
             {bgColor === p.hex && "✓"}
           </button>
@@ -37,7 +40,7 @@ const ThemeCustomizer = () => {
 
       {/* Custom color picker */}
       <div className="flex items-center gap-3">
-        <label className="text-hud-text-dim text-xs font-label">Custom color</label>
+        <label className="text-hud-text-dim text-xs font-label"> {tr("Custom color")} </label>
         <input
           type="color"
           value={bgColor}
@@ -50,11 +53,9 @@ const ThemeCustomizer = () => {
       <div className="p-4 rounded-2xl border border-hud-outline/20" style={{ backgroundColor: bgColor }}>
         <div className="p-3 rounded-xl" style={{ backgroundColor: bgColor === "#f8fafc" ? "#ffffff" : `${bgColor}22` }}>
           <p className="font-headline font-bold text-sm" style={{ color: bgColor === "#f8fafc" ? "#0f1117" : "#e2e2eb" }}>
-            Sample Meal Card
-          </p>
+             {tr("Sample Meal Card")} </p>
           <p className="text-xs mt-1" style={{ color: bgColor === "#f8fafc" ? "#64748b" : "#bec8d2" }}>
-            480 kcal • 32g Protein
-          </p>
+             {tr("480 kcal • 32g Protein")} </p>
         </div>
       </div>
     </div>

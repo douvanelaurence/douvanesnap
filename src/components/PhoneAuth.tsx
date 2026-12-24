@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +23,7 @@ import {
 const RESEND_SECONDS = 60;
 
 const PhoneAuth = () => {
+  useTranslation();
   const navigate = useNavigate();
   const [country, setCountry] = useState<Country>(() => detectCountry());
   const [localNumber, setLocalNumber] = useState("");
@@ -57,7 +60,7 @@ const PhoneAuth = () => {
   const sendOtp = async () => {
     const digits = localNumber.replace(/\D/g, "").replace(/^0+/, "");
     if (digits.length < 6) {
-      toast.error("Enter a valid phone number");
+      toast.error(tr("Enter a valid phone number"));
       return;
     }
     setLoading(true);
@@ -138,8 +141,7 @@ const PhoneAuth = () => {
           >
             <div className="space-y-1.5">
               <label className="text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider">
-                Phone number
-              </label>
+                 {tr("Phone number")} </label>
               <div className="flex gap-2">
                 <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
                   <PopoverTrigger asChild>
@@ -162,7 +164,7 @@ const PhoneAuth = () => {
                         autoFocus
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search country"
+                        placeholder={tr("Search country")}
                         className="bg-transparent text-sm text-hud-text outline-none w-full placeholder:text-hud-text-dim/60"
                       />
                     </div>
@@ -171,18 +173,15 @@ const PhoneAuth = () => {
                         filtered.map(renderCountryRow)
                       ) : (
                         <p className="text-hud-text-dim text-sm text-center py-4">
-                          No match
-                        </p>
+                           {tr("No match")} </p>
                       )
                     ) : (
                       <>
                         <p className="px-3 py-1 text-[10px] uppercase tracking-wider text-hud-text-dim/70">
-                          Popular
-                        </p>
+                           {tr("Popular")} </p>
                         {PRIORITY_COUNTRIES.map(renderCountryRow)}
                         <p className="px-3 py-1 mt-1 text-[10px] uppercase tracking-wider text-hud-text-dim/70">
-                          All countries
-                        </p>
+                           {tr("All countries")} </p>
                         {OTHER_COUNTRIES.map(renderCountryRow)}
                       </>
                     )}
@@ -205,7 +204,7 @@ const PhoneAuth = () => {
               disabled={loading}
               className="w-full py-4 rounded-2xl bg-gradient-to-r from-hud-blue to-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider active:scale-95 transition-transform disabled:opacity-60"
             >
-              {loading ? "Sending..." : "Send code"}
+              {loading ? tr("Sending...") : tr("Send code")}
             </button>
           </motion.div>
         ) : (
@@ -221,10 +220,9 @@ const PhoneAuth = () => {
               onClick={() => setStep("phone")}
               className="flex items-center gap-1 text-hud-text-dim text-xs hover:text-hud-blue transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" /> Change number
-            </button>
+              <ArrowLeft className="w-4 h-4" />  {tr("Change number")} </button>
             <div className="text-center space-y-1">
-              <p className="text-hud-text text-sm">Enter the 6-digit code sent to</p>
+              <p className="text-hud-text text-sm"> {tr("Enter the 6-digit code sent to")} </p>
               <p className="text-hud-blue font-mono font-semibold">{fullPhone}</p>
             </div>
             <div className="flex justify-center">
@@ -243,8 +241,8 @@ const PhoneAuth = () => {
             <div className="text-center">
               {countdown > 0 ? (
                 <p className="text-hud-text-dim text-xs">
-                  Resend code in{" "}
-                  <span className="text-hud-text font-mono">{countdown}s</span>
+                   {tr("Resend code in")} {" "}
+                  <span className="text-hud-text font-mono">{countdown} {tr("s")} </span>
                 </p>
               ) : (
                 <button
@@ -253,8 +251,7 @@ const PhoneAuth = () => {
                   disabled={loading}
                   className="text-hud-blue text-xs font-medium hover:underline"
                 >
-                  Resend code
-                </button>
+                   {tr("Resend code")} </button>
               )}
             </div>
           </motion.div>

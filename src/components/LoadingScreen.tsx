@@ -1,9 +1,12 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Camera } from "lucide-react";
 
 const LoadingScreen = () => {
+  useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const imageUrl = (location.state as any)?.imageUrl || "";
@@ -46,8 +49,7 @@ const LoadingScreen = () => {
             <div className="flex flex-col items-center">
               <Camera className="w-12 h-12 text-hud-blue animate-pulse" />
               <div className="mt-2 text-xs font-label text-hud-text-dim tracking-[0.2em] uppercase">
-                Vision AI Active
-              </div>
+                 {tr("Vision AI Active")} </div>
             </div>
           </div>
           {/* HUD corner accents */}
@@ -59,17 +61,15 @@ const LoadingScreen = () => {
 
         <div className="space-y-4">
           <h1 className="text-3xl font-headline font-bold text-white tracking-tight">
-            Analyzing your meal...
-          </h1>
+             {tr("Analyzing your meal...")} </h1>
           <p className="text-hud-text-dim font-body text-sm max-w-[280px] mx-auto">
-            Identifying macros, ingredients, and portion sizes using DaveSnap Vision.
-          </p>
+             {tr("Identifying macros, ingredients, and portion sizes using DaveSnap Vision.")} </p>
         </div>
 
         {/* Progress HUD */}
         <div className="mt-12 w-full max-w-xs">
           <div className="flex justify-between items-end mb-3">
-            <span className="text-[10px] font-label font-bold text-hud-text-dim tracking-widest uppercase">Process Status</span>
+            <span className="text-[10px] font-label font-bold text-hud-text-dim tracking-widest uppercase"> {tr("Process Status")} </span>
             <span className="text-xl font-headline font-bold text-hud-blue">{Math.round(progress)}%</span>
           </div>
           <div className="h-1.5 w-full bg-hud-card-high rounded-full overflow-hidden">
@@ -81,11 +81,11 @@ const LoadingScreen = () => {
           </div>
           <div className="mt-8 grid grid-cols-2 gap-4">
             <div className="bg-hud-card/50 backdrop-blur-md p-3 rounded-2xl flex flex-col items-start border-l-2 border-hud-blue">
-              <span className="text-[9px] font-label font-bold text-hud-text-dim uppercase tracking-tighter">Confidence</span>
+              <span className="text-[9px] font-label font-bold text-hud-text-dim uppercase tracking-tighter"> {tr("Confidence")} </span>
               <span className="text-sm font-headline font-bold text-white">—</span>
             </div>
             <div className="bg-hud-card/50 backdrop-blur-md p-3 rounded-2xl flex flex-col items-start border-l-2 border-hud-orange">
-              <span className="text-[9px] font-label font-bold text-hud-text-dim uppercase tracking-tighter">Latency</span>
+              <span className="text-[9px] font-label font-bold text-hud-text-dim uppercase tracking-tighter"> {tr("Latency")} </span>
               <span className="text-sm font-headline font-bold text-white">—</span>
             </div>
           </div>
@@ -96,7 +96,7 @@ const LoadingScreen = () => {
       <footer className="fixed bottom-12 w-full text-center z-10">
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 backdrop-blur-xl border border-white/10">
           <div className="w-1.5 h-1.5 rounded-full bg-hud-blue animate-pulse" />
-          <span className="text-[10px] font-label font-bold text-hud-text-dim uppercase tracking-widest">Neural Link Synchronized</span>
+          <span className="text-[10px] font-label font-bold text-hud-text-dim uppercase tracking-widest"> {tr("Neural Link Synchronized")} </span>
         </div>
       </footer>
     </div>

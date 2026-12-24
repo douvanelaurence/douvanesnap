@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { X, Loader2 } from "lucide-react";
@@ -11,6 +13,7 @@ interface BarcodeScannerProps {
 }
 
 const BarcodeScanner = ({ onClose, onResult }: BarcodeScannerProps) => {
+  useTranslation();
   const scannerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -35,7 +38,7 @@ const BarcodeScanner = ({ onClose, onResult }: BarcodeScannerProps) => {
         );
       } catch (err) {
         console.error("Scanner error:", err);
-        toast.error("Could not start barcode scanner.");
+        toast.error(tr("Could not start barcode scanner."));
         onClose();
       }
     };
@@ -55,7 +58,7 @@ const BarcodeScanner = ({ onClose, onResult }: BarcodeScannerProps) => {
       const json = await resp.json();
 
       if (json.status !== 1 || !json.product) {
-        toast.error("Product not found. Try another barcode.");
+        toast.error(tr("Product not found. Try another barcode."));
         onClose();
         return;
       }
@@ -75,7 +78,7 @@ const BarcodeScanner = ({ onClose, onResult }: BarcodeScannerProps) => {
       onResult(result);
       onClose();
     } catch (err) {
-      toast.error("Failed to look up product.");
+      toast.error(tr("Failed to look up product."));
       onClose();
     } finally {
       setIsLoading(false);
@@ -99,7 +102,7 @@ const BarcodeScanner = ({ onClose, onResult }: BarcodeScannerProps) => {
         {isLoading ? (
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="w-10 h-10 text-hud-blue animate-spin" />
-            <p className="text-hud-text-dim text-sm">Looking up product...</p>
+            <p className="text-hud-text-dim text-sm"> {tr("Looking up product...")} </p>
           </div>
         ) : (
           <div ref={containerRef} className="w-full max-w-md">
@@ -109,7 +112,7 @@ const BarcodeScanner = ({ onClose, onResult }: BarcodeScannerProps) => {
       </div>
 
       <div className="p-6 text-center">
-        <p className="text-hud-text-dim text-sm font-body">Point camera at a barcode</p>
+        <p className="text-hud-text-dim text-sm font-body"> {tr("Point camera at a barcode")} </p>
       </div>
     </motion.div>
   );

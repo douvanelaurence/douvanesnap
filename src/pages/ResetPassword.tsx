@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +19,7 @@ const getStrength = (pw: string) => {
 };
 
 const ResetPassword = () => {
+  useTranslation();
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -36,7 +39,7 @@ const ResetPassword = () => {
     if (hash.includes("type=recovery")) {
       setReady(true);
     } else {
-      toast.error("Invalid or expired reset link");
+      toast.error(tr("Invalid or expired reset link"));
       navigate("/login");
     }
   }, [navigate]);
@@ -44,20 +47,20 @@ const ResetPassword = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!passwordsMatch) {
-      toast.error("Passwords do not match");
+      toast.error(tr("Passwords do not match"));
       return;
     }
     if (!hasLength || !hasUpper || !hasNumber) {
-      toast.error("Password does not meet requirements");
+      toast.error(tr("Password does not meet requirements"));
       return;
     }
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (error) {
-      toast.error("Something went wrong. Please try again.");
+      toast.error(tr("Something went wrong. Please try again."));
     } else {
-      toast.success("✅ Password updated successfully!");
+      toast.success(tr("✅ Password updated successfully!"));
       navigate("/");
     }
   };
@@ -68,14 +71,14 @@ const ResetPassword = () => {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center min-h-screen px-6 pt-16 pb-8 gap-6 bg-mesh-gradient">
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-headline font-bold text-gradient-hud">DaveSnap</h1>
-        <p className="text-hud-text-dim text-sm">Create new password</p>
-        <p className="text-hud-text-dim/60 text-xs">Choose a strong password for your DaveSnap account</p>
+        <p className="text-hud-text-dim text-sm"> {tr("Create new password")} </p>
+        <p className="text-hud-text-dim/60 text-xs"> {tr("Choose a strong password for your DaveSnap account")} </p>
       </div>
 
       <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4">
         {/* New password */}
         <div className="space-y-1.5">
-          <label className="text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider">New password</label>
+          <label className="text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider"> {tr("New password")} </label>
           <div className="relative">
             <input
               type={showPw ? "text" : "password"}
@@ -97,18 +100,18 @@ const ResetPassword = () => {
             <div className="h-1.5 rounded-full bg-hud-card-high overflow-hidden">
               <div className={`h-full rounded-full transition-all duration-300 ${strength.color}`} style={{ width: `${strength.pct}%` }} />
             </div>
-            <p className="text-xs text-hud-text-dim">{strength.label}</p>
+            <p className="text-xs text-hud-text-dim">{tr(strength.label)}</p>
             <ul className="space-y-1 text-xs">
-              <li className={hasLength ? "text-hud-blue" : "text-hud-text-dim/50"}>✓ At least 8 characters</li>
-              <li className={hasUpper ? "text-hud-blue" : "text-hud-text-dim/50"}>✓ One uppercase letter</li>
-              <li className={hasNumber ? "text-hud-blue" : "text-hud-text-dim/50"}>✓ One number</li>
+              <li className={hasLength ? "text-hud-blue" : "text-hud-text-dim/50"}> {tr("✓ At least 8 characters")} </li>
+              <li className={hasUpper ? "text-hud-blue" : "text-hud-text-dim/50"}> {tr("✓ One uppercase letter")} </li>
+              <li className={hasNumber ? "text-hud-blue" : "text-hud-text-dim/50"}> {tr("✓ One number")} </li>
             </ul>
           </div>
         )}
 
         {/* Confirm password */}
         <div className="space-y-1.5">
-          <label className="text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider">Confirm password</label>
+          <label className="text-hud-text-dim text-xs font-label font-bold uppercase tracking-wider"> {tr("Confirm password")} </label>
           <div className="relative">
             <input
               type={showConfirm ? "text" : "password"}
@@ -123,7 +126,7 @@ const ResetPassword = () => {
             </button>
           </div>
           {confirm.length > 0 && !passwordsMatch && (
-            <p className="text-xs text-hud-orange">Passwords do not match</p>
+            <p className="text-xs text-hud-orange"> {tr("Passwords do not match")} </p>
           )}
         </div>
 
@@ -132,7 +135,7 @@ const ResetPassword = () => {
           disabled={loading || !passwordsMatch || !hasLength || !hasUpper || !hasNumber}
           className="w-full py-4 rounded-2xl bg-gradient-to-r from-hud-blue to-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider active:scale-95 transition-transform disabled:opacity-50"
         >
-          {loading ? "Updating..." : "Update Password"}
+          {loading ? tr("Updating...") : tr("Update Password")}
         </button>
       </form>
     </motion.div>

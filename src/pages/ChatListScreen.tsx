@@ -1,3 +1,6 @@
+import { getLocale } from "@/lib/i18n";
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { MessageSquarePlus, Pin, Users, Bot, ArrowLeft } from "lucide-react";
@@ -9,14 +12,15 @@ const formatTime = (iso: string) => {
   const d = new Date(iso);
   const today = new Date();
   if (d.toDateString() === today.toDateString()) {
-    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleTimeString(getLocale(), { hour: "2-digit", minute: "2-digit" });
   }
   const diffDays = Math.floor((today.getTime() - d.getTime()) / 86400000);
-  if (diffDays < 7) return d.toLocaleDateString([], { weekday: "short" });
-  return d.toLocaleDateString([], { day: "2-digit", month: "2-digit" });
+  if (diffDays < 7) return d.toLocaleDateString(getLocale(), { weekday: "short" });
+  return d.toLocaleDateString(getLocale(), { day: "2-digit", month: "2-digit" });
 };
 
 const ChatListScreen = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { conversations, loading } = useConversations();
   const online = useOnlinePresence();
@@ -30,14 +34,14 @@ const ChatListScreen = () => {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="font-heading text-2xl font-bold text-gradient-hud">Chat</h1>
-            <p className="text-xs text-muted-foreground">Discute avec la communauté DaveSnap</p>
+            <h1 className="font-heading text-2xl font-bold text-gradient-hud"> {tr("Chat")} </h1>
+            <p className="text-xs text-muted-foreground"> {tr("Discute avec la communauté DaveSnap")} </p>
           </div>
         </div>
         <button
           onClick={() => navigate("/chat/new")}
           className="p-3 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 active:scale-90"
-          aria-label="Nouvelle discussion"
+          aria-label={tr("Nouvelle discussion")}
         >
           <MessageSquarePlus className="w-5 h-5" />
         </button>
@@ -45,12 +49,12 @@ const ChatListScreen = () => {
 
       <div className="px-3 mt-2 space-y-2">
         {loading ? (
-          <div className="text-center text-muted-foreground py-12 text-sm">Chargement…</div>
+          <div className="text-center text-muted-foreground py-12 text-sm"> {tr("Chargement…")} </div>
         ) : conversations.length === 0 ? (
           <div className="text-center text-muted-foreground py-12 px-6">
             <Users className="w-10 h-10 mx-auto mb-3 opacity-50" />
-            <p className="text-sm">Aucune conversation pour l'instant.</p>
-            <p className="text-xs mt-1 opacity-70">Démarre une discussion ou rejoins la communauté !</p>
+            <p className="text-sm"> {tr("Aucune conversation pour l'instant.")} </p>
+            <p className="text-xs mt-1 opacity-70"> {tr("Démarre une discussion ou rejoins la communauté !")} </p>
           </div>
         ) : conversations.map((c, i) => {
           const isCommunity = c.type === "community";
@@ -85,7 +89,7 @@ const ChatListScreen = () => {
                   {c.is_pinned && <Pin className="w-3 h-3 text-secondary shrink-0" fill="currentColor" />}
                   <h3 className="font-heading font-semibold text-foreground truncate">{title}</h3>
                 </div>
-                <p className="text-sm text-muted-foreground truncate">{c.last_message_preview ?? "Aucun message"}</p>
+                <p className="text-sm text-muted-foreground truncate">{c.last_message_preview ?? tr("Aucun message")}</p>
               </div>
               <div className="flex flex-col items-end gap-1 shrink-0">
                 <span className="text-[10px] text-muted-foreground">{formatTime(c.last_message_at)}</span>
@@ -108,7 +112,7 @@ const ChatListScreen = () => {
           </div>
           <div className="flex-1 text-left">
             <h3 className="font-heading font-semibold">DaveBot</h3>
-            <p className="text-xs text-muted-foreground">Ton assistant nutrition IA</p>
+            <p className="text-xs text-muted-foreground"> {tr("Ton assistant nutrition IA")} </p>
           </div>
         </button>
       </div>

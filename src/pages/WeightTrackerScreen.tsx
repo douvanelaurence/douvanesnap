@@ -1,3 +1,6 @@
+import { getLocale } from "@/lib/i18n";
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Plus, TrendingUp, Trash2 } from "lucide-react";
@@ -34,6 +37,7 @@ const targetWeightFor = (height_cm?: number | null, goal?: string | null) => {
 };
 
 const WeightTrackerScreen = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { logs, addLog, deleteLog } = useWeightLogs();
   const { profile } = useProfile();
@@ -62,16 +66,16 @@ const WeightTrackerScreen = () => {
   const submit = async () => {
     const num = parseFloat(w);
     if (!num || num < 20 || num > 400) {
-      toast.error("Poids invalide (20-400 kg)");
+      toast.error(tr("Poids invalide (20-400 kg)"));
       return;
     }
     setSaving(true);
     const err = await addLog(num, d, note || undefined);
     setSaving(false);
     if (err) {
-      toast.error("Erreur d'enregistrement");
+      toast.error(tr("Erreur d'enregistrement"));
     } else {
-      toast.success("Poids enregistré 💪");
+      toast.success(tr("Poids enregistré 💪"));
       setOpen(false);
       setW("");
       setNote("");
@@ -84,11 +88,11 @@ const WeightTrackerScreen = () => {
         <button onClick={() => navigate(-1)} className="p-2 rounded-full hover:bg-muted">
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="font-headline text-base font-bold tracking-tight">Weight Tracker</h1>
+        <h1 className="font-headline text-base font-bold tracking-tight"> {tr("Weight Tracker")} </h1>
         <button
           onClick={() => setOpen(true)}
           className="p-2 rounded-full bg-gradient-to-br from-hud-blue to-hud-orange text-white shadow-lg active:scale-95"
-          aria-label="Add weight"
+          aria-label={tr("Add weight")}
         >
           <Plus className="w-5 h-5" />
         </button>
@@ -99,7 +103,7 @@ const WeightTrackerScreen = () => {
         <section className="bg-hud-card rounded-2xl p-5 space-y-4">
           <div className="flex items-end justify-between">
             <div>
-              <p className="font-label text-[10px] font-bold uppercase tracking-[0.2em] text-hud-text-dim">Current</p>
+              <p className="font-label text-[10px] font-bold uppercase tracking-[0.2em] text-hud-text-dim"> {tr("Current")} </p>
               <p className="font-headline text-4xl font-bold text-hud-text">
                 {latest ? `${Number(latest).toFixed(1)}` : "—"}
                 <span className="text-base text-hud-text-dim ml-1">kg</span>
@@ -107,7 +111,7 @@ const WeightTrackerScreen = () => {
             </div>
             {target && (
               <div className="text-right">
-                <p className="font-label text-[10px] font-bold uppercase tracking-[0.2em] text-hud-orange">Target</p>
+                <p className="font-label text-[10px] font-bold uppercase tracking-[0.2em] text-hud-orange"> {tr("Target")} </p>
                 <p className="font-headline text-2xl font-bold text-hud-orange">{target} kg</p>
               </div>
             )}
@@ -116,9 +120,9 @@ const WeightTrackerScreen = () => {
           {bmi && cat && (
             <div className="space-y-2">
               <div className="flex items-baseline justify-between">
-                <span className="font-label text-[10px] font-bold uppercase tracking-[0.2em] text-hud-text-dim">BMI</span>
+                <span className="font-label text-[10px] font-bold uppercase tracking-[0.2em] text-hud-text-dim"> {tr("BMI")} </span>
                 <span className="font-headline text-lg font-bold" style={{ color: cat.color }}>
-                  {bmi.toFixed(1)} · {cat.label}
+                  {bmi.toFixed(1)} · {tr(cat.label)}
                 </span>
               </div>
               <div className="relative h-3 rounded-full overflow-hidden bg-hud-card-high">
@@ -148,10 +152,10 @@ const WeightTrackerScreen = () => {
         <section className="bg-hud-card rounded-2xl p-4">
           <div className="flex items-center gap-2 mb-3 px-1">
             <TrendingUp className="w-4 h-4 text-hud-blue" />
-            <h2 className="font-headline text-sm font-bold tracking-wide">Evolution</h2>
+            <h2 className="font-headline text-sm font-bold tracking-wide"> {tr("Evolution")} </h2>
           </div>
           {chartData.length === 0 ? (
-            <p className="text-hud-text-dim text-sm text-center py-12">No data yet. Tap + to log your weight.</p>
+            <p className="text-hud-text-dim text-sm text-center py-12"> {tr("No data yet. Tap + to log your weight.")} </p>
           ) : (
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
@@ -174,7 +178,7 @@ const WeightTrackerScreen = () => {
                       y={target}
                       stroke="#f97316"
                       strokeDasharray="5 5"
-                      label={{ value: `Target ${target}kg`, fill: "#f97316", fontSize: 10, position: "insideTopRight" }}
+                      label={{ value: `${tr("Target")} ${target}kg`, fill: "#f97316", fontSize: 10, position: "insideTopRight" }}
                     />
                   )}
                   <Line
@@ -193,17 +197,17 @@ const WeightTrackerScreen = () => {
 
         {/* History list */}
         <section className="space-y-2">
-          <h2 className="font-headline text-sm font-bold tracking-wide px-1">History</h2>
+          <h2 className="font-headline text-sm font-bold tracking-wide px-1"> {tr("History")} </h2>
           {[...logs].reverse().map((l) => (
             <div key={l.id} className="flex items-center justify-between bg-hud-card rounded-xl px-4 py-3">
               <div>
                 <p className="font-headline text-base font-bold">{Number(l.weight_kg).toFixed(1)} kg</p>
-                <p className="text-xs text-hud-text-dim">{new Date(l.logged_date).toLocaleDateString()}{l.note ? ` · ${l.note}` : ""}</p>
+                <p className="text-xs text-hud-text-dim">{new Date(l.logged_date).toLocaleDateString(getLocale())}{l.note ? ` · ${l.note}` : ""}</p>
               </div>
               <button
                 onClick={() => deleteLog(l.id)}
                 className="p-2 text-hud-text-dim hover:text-red-400 rounded-full"
-                aria-label="Delete"
+                aria-label={tr("Delete")}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -221,10 +225,10 @@ const WeightTrackerScreen = () => {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm bg-hud-card rounded-3xl p-6 space-y-4 border border-border"
           >
-            <h3 className="font-headline text-lg font-bold">Log weight</h3>
+            <h3 className="font-headline text-lg font-bold"> {tr("Log weight")} </h3>
             <div className="space-y-3">
               <div>
-                <label className="font-label text-[10px] font-bold uppercase tracking-wider text-hud-text-dim">Weight (kg)</label>
+                <label className="font-label text-[10px] font-bold uppercase tracking-wider text-hud-text-dim"> {tr("Weight (kg)")} </label>
                 <input
                   type="number"
                   step="0.1"
@@ -237,7 +241,7 @@ const WeightTrackerScreen = () => {
                 />
               </div>
               <div>
-                <label className="font-label text-[10px] font-bold uppercase tracking-wider text-hud-text-dim">Date</label>
+                <label className="font-label text-[10px] font-bold uppercase tracking-wider text-hud-text-dim"> {tr("Date")} </label>
                 <input
                   type="date"
                   value={d}
@@ -246,23 +250,23 @@ const WeightTrackerScreen = () => {
                 />
               </div>
               <div>
-                <label className="font-label text-[10px] font-bold uppercase tracking-wider text-hud-text-dim">Note (optional)</label>
+                <label className="font-label text-[10px] font-bold uppercase tracking-wider text-hud-text-dim"> {tr("Note (optional)")} </label>
                 <input
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   className="w-full mt-1 bg-hud-card-high rounded-xl px-4 py-3 outline-none focus:ring-2 ring-hud-blue"
-                  placeholder="Morning, after workout…"
+                  placeholder={tr("Morning, after workout…")}
                 />
               </div>
             </div>
             <div className="flex gap-2 pt-2">
-              <button onClick={() => setOpen(false)} className="flex-1 py-3 rounded-xl bg-hud-card-high font-bold">Cancel</button>
+              <button onClick={() => setOpen(false)} className="flex-1 py-3 rounded-xl bg-hud-card-high font-bold"> {tr("Cancel")} </button>
               <button
                 onClick={submit}
                 disabled={saving}
                 className="flex-1 py-3 rounded-xl bg-gradient-to-br from-hud-blue to-hud-orange text-white font-bold disabled:opacity-50"
               >
-                {saving ? "Saving…" : "Save"}
+                {saving ? tr("Saving…") : tr("Save")}
               </button>
             </div>
           </motion.div>

@@ -1,3 +1,6 @@
+import { getLocale } from "@/lib/i18n";
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -12,9 +15,10 @@ import { searchProfileDirectory } from "@/lib/profileDirectory";
 
 const REACTIONS = ["❤️", "🔥", "😂", "👏", "💪", "🇨🇲"];
 
-const formatTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const formatTime = (iso: string) => new Date(iso).toLocaleTimeString(getLocale(), { hour: "2-digit", minute: "2-digit" });
 
 const ConversationScreen = () => {
+  useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -81,7 +85,7 @@ const ConversationScreen = () => {
       setInput("");
       setAnnounceMode(false);
     } catch (e: any) {
-      toast.error(e.message ?? "Échec de l'envoi");
+      toast.error(e.message ?? tr("Échec de l'envoi"));
     } finally {
       setSending(false);
     }
@@ -98,7 +102,7 @@ const ConversationScreen = () => {
       const { data: { publicUrl } } = supabase.storage.from("chat-media").getPublicUrl(path);
       await send({ type: "image", media_url: publicUrl, content: null });
     } catch (e: any) {
-      toast.error(e.message ?? "Upload impossible");
+      toast.error(e.message ?? tr("Upload impossible"));
     } finally {
       setSending(false);
     }
@@ -140,15 +144,15 @@ const ConversationScreen = () => {
 
   const reportMessage = async (msgId: string) => {
     if (!user) return;
-    if (!confirm("Signaler ce message à la modération ?")) return;
+    if (!confirm(tr("Signaler ce message à la modération ?"))) return;
     const { error } = await supabase.from("message_reports").insert({ message_id: msgId, reporter_id: user.id, reason: "inappropriate" });
-    if (error) toast.error("Signalement échoué"); else toast.success("Message signalé. Merci 🙏");
+    if (error) toast.error(tr("Signalement échoué")); else toast.success(tr("Message signalé. Merci 🙏"));
   };
 
   const togglePin = async (msg: ChatMessage) => {
     if (!isAdmin) return;
     await supabase.from("messages").update({ is_pinned: !msg.is_pinned }).eq("id", msg.id);
-    toast.success(msg.is_pinned ? "Désépinglé" : "Épinglé");
+    toast.success(msg.is_pinned ? tr("Désépinglé") : tr("Épinglé"));
   };
 
   const isCommunity = conv?.type === "community";
@@ -161,7 +165,7 @@ const ConversationScreen = () => {
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-30 bg-card/90 backdrop-blur-xl border-b border-border px-3 py-3 flex items-center gap-3">
-        <button onClick={() => navigate("/chat")} className="p-2 rounded-full active:scale-95 text-foreground" aria-label="Retour">
+        <button onClick={() => navigate("/chat")} className="p-2 rounded-full active:scale-95 text-foreground" aria-label={tr("Retour")}>
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
@@ -201,7 +205,7 @@ const ConversationScreen = () => {
                 className="bg-secondary/20 border border-secondary/40 rounded-2xl p-3 text-foreground">
                 <div className="flex items-center gap-2 mb-1">
                   <Megaphone className="w-4 h-4 text-secondary" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-secondary">Annonce</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-secondary"> {tr("Annonce")} </span>
                 </div>
                 <p className="whitespace-pre-line text-sm">{m.content}</p>
                 <p className="text-[10px] text-muted-foreground mt-1">{formatTime(m.created_at)}</p>
@@ -214,7 +218,7 @@ const ConversationScreen = () => {
               className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div className="max-w-[78%] flex flex-col gap-1">
                 {!mine && conv?.type !== "direct" && (
-                  <span className="text-[10px] text-muted-foreground ml-2">{m.sender?.display_name ?? "Snapper"}</span>
+                  <span className="text-[10px] text-muted-foreground ml-2">{m.sender?.display_name ?? tr("Snapper")}</span>
                 )}
                 <div className="relative group">
                   <button
@@ -226,11 +230,10 @@ const ConversationScreen = () => {
                   >
                     {m.is_pinned && (
                       <div className="flex items-center gap-1 text-[10px] text-secondary mb-1">
-                        <Pin className="w-3 h-3" fill="currentColor" /> Épinglé
-                      </div>
+                        <Pin className="w-3 h-3" fill="currentColor" />  {tr("Épinglé")} </div>
                     )}
                     {m.type === "image" && m.media_url && (
-                      <img src={m.media_url} alt="Photo partagée" className="rounded-xl mb-1 max-h-64 object-cover" />
+                      <img src={m.media_url} alt={tr("Photo partagée")} className="rounded-xl mb-1 max-h-64 object-cover" />
                     )}
                     {m.type === "meal_card" && (
                       <div className="bg-background/30 rounded-xl p-2 mb-1 min-w-[200px]">
@@ -242,9 +245,9 @@ const ConversationScreen = () => {
                         {m.meal_data && (
                           <div className="flex flex-wrap gap-2 text-[11px]">
                             <span className="font-bold">🔥 {m.meal_data.calories} kcal</span>
-                            <span>P {Math.round(m.meal_data.protein_g)}g</span>
-                            <span>G {Math.round(m.meal_data.carbs_g)}g</span>
-                            <span>L {Math.round(m.meal_data.fat_g)}g</span>
+                            <span> {tr("P")} {Math.round(m.meal_data.protein_g)} {tr("g")} </span>
+                            <span> {tr("G")} {Math.round(m.meal_data.carbs_g)} {tr("g")} </span>
+                            <span> {tr("L")} {Math.round(m.meal_data.fat_g)} {tr("g")} </span>
                           </div>
                         )}
                       </div>
@@ -296,11 +299,11 @@ const ConversationScreen = () => {
           <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
             className="fixed inset-x-0 bottom-0 z-40 bg-card rounded-t-3xl p-4 max-h-[70vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-heading font-bold">Partager un repas</h3>
+              <h3 className="font-heading font-bold"> {tr("Partager un repas")} </h3>
               <button onClick={() => setShowMealPicker(false)} className="p-1.5 rounded-full bg-muted"><X className="w-4 h-4" /></button>
             </div>
             {recentMeals.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-6">Aucun repas récent à partager.</p>
+              <p className="text-sm text-muted-foreground text-center py-6"> {tr("Aucun repas récent à partager.")} </p>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 {recentMeals.map(meal => (
@@ -320,21 +323,21 @@ const ConversationScreen = () => {
       <div className="sticky bottom-0 bg-card/95 backdrop-blur-xl border-t border-border px-2 py-2">
         {announceMode && (
           <div className="flex items-center justify-between bg-secondary/15 border border-secondary/40 rounded-lg px-2 py-1 mb-2">
-            <span className="text-xs text-secondary flex items-center gap-1"><Megaphone className="w-3 h-3" /> Mode annonce</span>
+            <span className="text-xs text-secondary flex items-center gap-1"><Megaphone className="w-3 h-3" />  {tr("Mode annonce")} </span>
             <button onClick={() => setAnnounceMode(false)} className="text-secondary"><X className="w-3 h-3" /></button>
           </div>
         )}
         <div className="flex items-end gap-1.5">
           <input ref={fileRef} type="file" accept="image/*" className="hidden"
             onChange={(e) => e.target.files?.[0] && onPickImage(e.target.files[0])} />
-          <button onClick={() => fileRef.current?.click()} className="p-2.5 rounded-full bg-muted text-foreground active:scale-95" aria-label="Photo">
+          <button onClick={() => fileRef.current?.click()} className="p-2.5 rounded-full bg-muted text-foreground active:scale-95" aria-label={tr("Photo")}>
             <ImageIcon className="w-5 h-5" />
           </button>
-          <button onClick={openMealPicker} className="p-2.5 rounded-full bg-muted text-foreground active:scale-95" aria-label="Partager un repas">
+          <button onClick={openMealPicker} className="p-2.5 rounded-full bg-muted text-foreground active:scale-95" aria-label={tr("Partager un repas")}>
             <Utensils className="w-5 h-5" />
           </button>
           {isAdmin && isCommunity && (
-            <button onClick={() => setAnnounceMode(v => !v)} className={`p-2.5 rounded-full active:scale-95 ${announceMode ? "bg-secondary text-secondary-foreground" : "bg-muted text-foreground"}`} aria-label="Annonce admin">
+            <button onClick={() => setAnnounceMode(v => !v)} className={`p-2.5 rounded-full active:scale-95 ${announceMode ? "bg-secondary text-secondary-foreground" : "bg-muted text-foreground"}`} aria-label={tr("Annonce admin")}>
               <Megaphone className="w-5 h-5" />
             </button>
           )}
@@ -343,11 +346,11 @@ const ConversationScreen = () => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
             rows={1}
-            placeholder={announceMode ? "Annonce communauté…" : "Message…"}
+            placeholder={announceMode ? tr("Annonce communauté…") : tr("Message…")}
             className="flex-1 bg-input rounded-2xl px-3 py-2 text-sm resize-none max-h-24 focus:outline-none focus:ring-2 focus:ring-ring"
           />
           <button onClick={() => send()} disabled={sending || !input.trim()}
-            className="p-2.5 rounded-full bg-primary text-primary-foreground active:scale-95 disabled:opacity-40" aria-label="Envoyer">
+            className="p-2.5 rounded-full bg-primary text-primary-foreground active:scale-95 disabled:opacity-40" aria-label={tr("Envoyer")}>
             <Send className="w-5 h-5" />
           </button>
         </div>

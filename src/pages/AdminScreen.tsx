@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Search, Shield, ShieldOff, Loader2, Crown } from "lucide-react";
@@ -14,6 +16,7 @@ type AppRole = Database["public"]["Enums"]["app_role"];
 const ROLES: AppRole[] = ["admin", "moderator", "user"];
 
 const AdminScreen = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { isAdmin, isLoading: checkingAdmin } = useIsAdmin();
   const qc = useQueryClient();
@@ -76,11 +79,11 @@ const AdminScreen = () => {
           <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full bg-hud-card flex items-center justify-center text-hud-text-dim">
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <h1 className="text-xl font-headline font-bold text-hud-text">Admin</h1>
+          <h1 className="text-xl font-headline font-bold text-hud-text"> {tr("Admin")} </h1>
         </div>
         <div className="p-6 rounded-2xl bg-hud-card text-center">
           <Shield className="w-10 h-10 text-hud-text-dim mx-auto mb-3" />
-          <p className="text-hud-text-dim text-sm">Accès refusé. Vous n'êtes pas administrateur.</p>
+          <p className="text-hud-text-dim text-sm"> {tr("Accès refusé. Vous n'êtes pas administrateur.")} </p>
         </div>
       </div>
     );
@@ -93,8 +96,7 @@ const AdminScreen = () => {
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-xl font-headline font-bold text-hud-text flex items-center gap-2">
-          <Crown className="w-5 h-5 text-hud-orange" /> Admin
-        </h1>
+          <Crown className="w-5 h-5 text-hud-orange" />  {tr("Admin")} </h1>
       </div>
 
       <div className="mb-8">
@@ -102,15 +104,14 @@ const AdminScreen = () => {
       </div>
 
       <h2 className="text-base font-headline font-bold text-hud-text flex items-center gap-2 mb-3">
-        <Crown className="w-4 h-4 text-hud-orange" /> Gestion des rôles
-      </h2>
+        <Crown className="w-4 h-4 text-hud-orange" />  {tr("Gestion des rôles")} </h2>
 
       <div className="relative mb-5">
         <Search className="w-4 h-4 text-hud-text-dim absolute left-4 top-1/2 -translate-y-1/2" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Rechercher par nom..."
+          placeholder={tr("Rechercher par nom...")}
           className="w-full pl-11 pr-4 py-3 rounded-2xl bg-hud-card-high text-hud-text text-sm outline-none focus:ring-2 focus:ring-hud-blue/50 placeholder:text-hud-text-dim/50"
         />
       </div>
@@ -118,7 +119,7 @@ const AdminScreen = () => {
       {loadingProfiles ? (
         <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-hud-blue" /></div>
       ) : profiles.length === 0 ? (
-        <p className="text-hud-text-dim text-sm text-center py-10">Aucun utilisateur trouvé.</p>
+        <p className="text-hud-text-dim text-sm text-center py-10"> {tr("Aucun utilisateur trouvé.")} </p>
       ) : (
         <div className="space-y-3">
           {profiles.map((p) => {
@@ -134,7 +135,7 @@ const AdminScreen = () => {
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="text-hud-text font-bold text-sm truncate">{p.display_name || "Sans nom"}</p>
+                    <p className="text-hud-text font-bold text-sm truncate">{p.display_name || tr("Sans nom")}</p>
                     <p className="text-hud-text-dim text-xs truncate">{p.user_id}</p>
                   </div>
                 </div>
@@ -157,7 +158,7 @@ const AdminScreen = () => {
                         }`}
                       >
                         {isBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : has ? <ShieldOff className="w-3 h-3" /> : <Shield className="w-3 h-3" />}
-                        {role}
+                        {tr(role)}
                       </button>
                     );
                   })}

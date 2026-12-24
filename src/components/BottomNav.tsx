@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { Camera, History, Flame, LayoutDashboard, Bot, MessageCircle } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -20,6 +22,7 @@ const tabs: TabDef[] = [
 ];
 
 const BottomNav = () => {
+  useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const [cameraActive, setCameraActive] = useState(false);
@@ -53,7 +56,7 @@ const BottomNav = () => {
           >
             <Icon className="w-5 h-5 mb-1" fill={isActive ? "currentColor" : "none"} />
             <span className="font-label text-[9px] font-bold uppercase tracking-wider">
-              {tab.label}
+              {tr(tab.label)}
             </span>
             {showBadge && (
               <span className="absolute top-0.5 right-1.5 bg-hud-orange text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold shadow-md">

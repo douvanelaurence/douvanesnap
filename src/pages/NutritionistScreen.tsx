@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Loader2, ArrowLeft, Salad, Trash2 } from "lucide-react";
@@ -5,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type Msg = { id?: string; role: "user" | "assistant"; content: string; created_at?: string };
 
@@ -17,9 +20,13 @@ const SUGGESTIONS = [
 ];
 
 const NutritionistScreen = () => {
+  useTranslation();
+  const { language } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const greeting = useMemo<Msg>(() => ({ role: "assistant", content: GREETING }), []);
+  const greeting = useMemo<Msg>(() => ({ role: "assistant", content: tr(GREETING) }), [language]);
+  const greetingRef = useRef(greeting);
+  greetingRef.current = greeting;
   const [messages, setMessages] = useState<Msg[]>([greeting]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -27,6 +34,7 @@ const NutritionistScreen = () => {
 
   useEffect(() => {
     if (!user) return;
+    let cancelled = false;
     (async () => {
       const { data } = await supabase
         .from("chatbot_messages")
@@ -35,11 +43,17 @@ const NutritionistScreen = () => {
         .eq("bot", "nutritionist")
         .order("created_at", { ascending: true })
         .limit(200);
-      if (data && data.length > 0) {
-        setMessages([greeting, ...(data as Msg[])]);
+      if (!cancelled && data && data.length > 0) {
+        setMessages([greetingRef.current, ...(data as Msg[])]);
       }
     })();
-  }, [user, greeting]);
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  useEffect(() => {
+    setMessages(previous => previous.length && !previous[0].id && previous[0].role === "assistant"
+      ? [greeting, ...previous.slice(1)] : previous);
+  }, [greeting]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -61,15 +75,15 @@ const NutritionistScreen = () => {
     persist("user", trimmed);
 
     try {
-      const payload = newMsgs.filter((m) => m !== greeting).slice(-12).map((m) => ({ role: m.role, content: m.content }));
-      const { data, error } = await supabase.functions.invoke("nutritionist-chat", { body: { messages: payload } });
+      const payload = newMsgs.slice(1).slice(-12).map((m) => ({ role: m.role, content: m.content }));
+      const { data, error } = await supabase.functions.invoke("nutritionist-chat", { body: { messages: payload, lang: language } });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
       const reply: string = (data as any).reply || "…";
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
       persist("assistant", reply);
     } catch (e: any) {
-      const msg = e?.message || "Erreur de connexion à la nutritionniste.";
+      const msg = e?.message || tr("Erreur de connexion à la nutritionniste.");
       toast.error(msg);
       setMessages((prev) => [...prev, { role: "assistant", content: `⚠️ ${msg}` }]);
     } finally {
@@ -79,10 +93,10 @@ const NutritionistScreen = () => {
 
   const clearHistory = async () => {
     if (!user) return;
-    if (!confirm("Effacer toute la conversation avec la nutritionniste ?")) return;
+    if (!confirm(tr("Effacer toute la conversation avec la nutritionniste ?"))) return;
     await supabase.from("chatbot_messages").delete().eq("user_id", user.id).eq("bot", "nutritionist");
     setMessages([greeting]);
-    toast.success("Historique effacé");
+    toast.success(tr("Historique effacé"));
   };
 
   return (
@@ -96,13 +110,12 @@ const NutritionistScreen = () => {
             <Salad className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="font-headline text-base font-bold leading-tight">Nutritionniste IA</h1>
+            <h1 className="font-headline text-base font-bold leading-tight"> {tr("Nutritionniste IA")} </h1>
             <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" /> en ligne
-            </p>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />  {tr("en ligne")} </p>
           </div>
         </div>
-        <button onClick={clearHistory} className="p-2 rounded-full hover:bg-muted text-muted-foreground" aria-label="Effacer">
+        <button onClick={clearHistory} className="p-2 rounded-full hover:bg-muted text-muted-foreground" aria-label={tr("Effacer")}>
           <Trash2 className="w-4 h-4" />
         </button>
       </header>
@@ -142,10 +155,10 @@ const NutritionistScreen = () => {
           {SUGGESTIONS.map((q) => (
             <button
               key={q}
-              onClick={() => send(q)}
+              onClick={() => send(tr(q))}
               className="text-left px-4 py-2.5 rounded-2xl bg-muted text-foreground text-xs font-medium border border-border hover:bg-card active:scale-[0.98] transition"
             >
-              💬 {q}
+              💬 {tr(q)}
             </button>
           ))}
         </div>
@@ -162,7 +175,7 @@ const NutritionistScreen = () => {
                 send(input);
               }
             }}
-            placeholder="Posez votre question…"
+            placeholder={tr("Posez votre question…")}
             rows={1}
             className="flex-1 resize-none bg-transparent outline-none text-sm py-2 max-h-32"
           />
@@ -170,7 +183,7 @@ const NutritionistScreen = () => {
             onClick={() => send(input)}
             disabled={!input.trim() || sending}
             className="p-2.5 rounded-full bg-gradient-to-br from-emerald-500 to-hud-orange text-white disabled:opacity-40 active:scale-95"
-            aria-label="Envoyer"
+            aria-label={tr("Envoyer")}
           >
             {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
           </button>

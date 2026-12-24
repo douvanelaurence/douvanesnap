@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Mic, Bot, Trash2, Loader2, Square } from "lucide-react";
@@ -5,11 +7,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import TopBar from "@/components/TopBar";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type Msg = { id?: string; role: "user" | "assistant"; content: string; created_at?: string };
 type Lang = "fr" | "en";
-
-const LANG_KEY = "davebot_lang";
 
 const QUICK_REPLIES: Record<Lang, { label: string; text: string }[]> = {
   fr: [
@@ -63,13 +64,12 @@ const UI: Record<Lang, { online: string; clearConfirm: string; cleared: string; 
 };
 
 const DaveBotScreen = () => {
+  useTranslation();
   const { user } = useAuth();
-  const [lang, setLang] = useState<Lang>(() => {
-    if (typeof window === "undefined") return "fr";
-    const saved = localStorage.getItem(LANG_KEY);
-    return saved === "en" ? "en" : "fr";
-  });
+  const { language: lang, setLanguage: setLang, saving: savingLanguage } = useLanguage();
   const greeting = useMemo<Msg>(() => ({ role: "assistant", content: GREETINGS[lang] }), [lang]);
+  const greetingRef = useRef(greeting);
+  greetingRef.current = greeting;
   const [messages, setMessages] = useState<Msg[]>([greeting]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -78,9 +78,8 @@ const DaveBotScreen = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const t = UI[lang];
 
-  // Persist & swap greeting if no real history yet
+  // Only the app greeting changes language; saved conversations stay intact.
   useEffect(() => {
-    localStorage.setItem(LANG_KEY, lang);
     setMessages((prev) => {
       // Replace only the leading greeting bubble; keep real history intact
       if (prev.length > 0 && prev[0].role === "assistant" && !prev[0].id) {
@@ -94,6 +93,7 @@ const DaveBotScreen = () => {
   // Load history
   useEffect(() => {
     if (!user) return;
+    let cancelled = false;
     (async () => {
       const { data } = await supabase
         .from("chatbot_messages")
@@ -101,11 +101,22 @@ const DaveBotScreen = () => {
         .eq("user_id", user.id)
         .order("created_at", { ascending: true })
         .limit(200);
-      if (data && data.length > 0) {
-        setMessages([greeting, ...(data as Msg[])]);
+      if (!cancelled && data && data.length > 0) {
+        setMessages([greetingRef.current, ...(data as Msg[])]);
       }
     })();
-  }, [user]);
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  useEffect(() => {
+    setListening(false);
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.onend = null;
+        try { recognitionRef.current.abort(); } catch {}
+      }
+    };
+  }, [lang]);
 
   // Auto scroll
   useEffect(() => {
@@ -131,7 +142,7 @@ const DaveBotScreen = () => {
     try {
       // Send conversation (excluding the greeting bubble) to keep token use low
       const payload = newMsgs
-        .filter((m) => m !== greeting)
+        .slice(1)
         .slice(-12)
         .map((m) => ({ role: m.role, content: m.content }));
 
@@ -226,7 +237,8 @@ const DaveBotScreen = () => {
               <button
                 key={l}
                 onClick={() => setLang(l)}
-                aria-label={l === "fr" ? "Français" : "English"}
+                disabled={savingLanguage || sending}
+                aria-label={l === "fr" ? tr("Français") : tr("English")}
                 className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full transition ${
                   lang === l
                     ? "bg-gradient-to-br from-primary to-secondary text-white shadow"
@@ -234,7 +246,7 @@ const DaveBotScreen = () => {
                 }`}
                 aria-pressed={lang === l}
               >
-                {l === "fr" ? "🇫🇷 FR" : "🇬🇧 EN"}
+                {l === "fr" ? tr("🇫🇷 FR") : tr("🇬🇧 EN")}
               </button>
             ))}
           </div>
@@ -287,7 +299,7 @@ const DaveBotScreen = () => {
               onClick={() => send(q.text)}
               className="shrink-0 px-3 py-1.5 rounded-full bg-muted text-foreground text-xs font-medium border border-border hover:bg-card active:scale-95 transition"
             >
-              {q.label}
+              {tr(q.label)}
             </button>
           ))}
         </div>

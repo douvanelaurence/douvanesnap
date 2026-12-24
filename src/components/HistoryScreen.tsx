@@ -1,3 +1,6 @@
+import { getLocale } from "@/lib/i18n";
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -33,7 +36,7 @@ function groupByDay(rows: any[]): DayGroup[] {
   for (const r of rows) {
     const dateStr = fmt(new Date(r.created_at));
     if (!map.has(dateStr)) {
-      let label = new Date(dateStr + "T00:00:00").toLocaleDateString(undefined, {
+      let label = new Date(dateStr + "T00:00:00").toLocaleDateString(getLocale(), {
         weekday: "short", month: "short", day: "numeric",
       });
       if (dateStr === todayStr) label = "Today";
@@ -52,10 +55,11 @@ function groupByDay(rows: any[]): DayGroup[] {
 }
 
 const HistoryScreen = () => {
+  const { i18n } = useTranslation();
   const { user } = useAuth();
 
   const { data: days = [], isLoading } = useQuery({
-    queryKey: ["history", user?.id],
+    queryKey: ["history", user?.id, i18n.language],
     queryFn: async () => {
       if (!user) return [];
       const { data, error } = await supabase
@@ -77,8 +81,7 @@ const HistoryScreen = () => {
         {/* Hero section */}
         <section className="mb-8">
           <h2 className="font-headline text-hud-text-dim uppercase tracking-widest text-sm font-bold flex items-center gap-2 mb-4">
-            <History className="w-4 h-4 text-hud-blue" /> Recent Snaps
-          </h2>
+            <History className="w-4 h-4 text-hud-blue" />  {tr("Recent Snaps")} </h2>
         </section>
 
         {isLoading && (
@@ -89,7 +92,7 @@ const HistoryScreen = () => {
 
         {!isLoading && days.length === 0 && (
           <div className="flex items-center justify-center py-20">
-            <p className="text-hud-text-dim text-sm">No meals logged yet. Snap your first meal!</p>
+            <p className="text-hud-text-dim text-sm"> {tr("No meals logged yet. Snap your first meal!")} </p>
           </div>
         )}
 
@@ -103,8 +106,8 @@ const HistoryScreen = () => {
               className="space-y-3"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-headline font-bold text-hud-text text-lg">{day.label}</h3>
-                <span className="font-label text-hud-orange font-bold text-sm">{day.totals.calories} KCAL</span>
+                <h3 className="font-headline font-bold text-hud-text text-lg">{tr(day.label)}</h3>
+                <span className="font-label text-hud-orange font-bold text-sm">{day.totals.calories}  {tr("KCAL")} </span>
               </div>
 
               <div className="space-y-3">
@@ -127,10 +130,10 @@ const HistoryScreen = () => {
                       <h4 className="font-headline text-lg font-bold text-hud-text truncate">{meal.food_name}</h4>
                       <div className="flex items-center gap-3 text-hud-text-dim mt-1">
                         <span className="font-label text-xs">
-                          {new Date(meal.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          {new Date(meal.created_at).toLocaleTimeString(getLocale(), { hour: "2-digit", minute: "2-digit" })}
                         </span>
                         <div className="w-1 h-1 rounded-full bg-hud-outline" />
-                        <span className="font-label text-xs">{meal.protein_g}g P • {meal.carbs_g}g C • {meal.fat_g}g F</span>
+                        <span className="font-label text-xs">{meal.protein_g} {tr("g P •")} {meal.carbs_g} {tr("g C •")} {meal.fat_g} {tr("g F")} </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">

@@ -1,3 +1,5 @@
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera, Sparkles, Target, Rocket, ChevronRight, X } from "lucide-react";
@@ -36,6 +38,7 @@ const steps = [
 ];
 
 const Tutorial = () => {
+  useTranslation();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
 
@@ -80,7 +83,7 @@ const Tutorial = () => {
           <button
             onClick={close}
             className="absolute top-4 right-4 w-8 h-8 rounded-full bg-hud-card-high flex items-center justify-center text-hud-text-dim hover:text-hud-text z-10"
-            aria-label="Skip tutorial"
+            aria-label={tr("Skip tutorial")}
           >
             <X className="w-4 h-4" />
           </button>
@@ -96,8 +99,8 @@ const Tutorial = () => {
             </motion.div>
 
             <div className="space-y-2">
-              <h2 className="font-headline font-bold text-2xl text-hud-text">{current.title}</h2>
-              <p className="text-hud-text-dim text-sm font-body leading-relaxed">{current.desc}</p>
+              <h2 className="font-headline font-bold text-2xl text-hud-text">{tr(current.title)}</h2>
+              <p className="text-hud-text-dim text-sm font-body leading-relaxed">{tr(current.desc)}</p>
             </div>
 
             {/* Progress dots */}
@@ -119,14 +122,13 @@ const Tutorial = () => {
               onClick={next}
               className="w-full mt-4 py-4 rounded-2xl bg-gradient-to-r from-hud-blue to-hud-orange text-white font-headline font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-transform"
             >
-              {step < steps.length - 1 ? "Next" : "Let's Go"}
+              {step < steps.length - 1 ? tr("Next") : tr("Let's Go")}
               <ChevronRight className="w-4 h-4" />
             </button>
 
             {step < steps.length - 1 && (
               <button onClick={close} className="text-xs text-hud-text-dim hover:text-hud-text">
-                Skip tour
-              </button>
+                 {tr("Skip tour")} </button>
             )}
           </div>
         </motion.div>

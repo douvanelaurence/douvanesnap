@@ -1,3 +1,6 @@
+import { getLocale } from "@/lib/i18n";
+import { t as tr } from "i18next";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { useDailyLog } from "@/hooks/useDailyLog";
 import { useProfile } from "@/hooks/useProfile";
@@ -8,6 +11,7 @@ import TopBar from "@/components/TopBar";
 import WaterTracker from "@/components/WaterTracker";
 
 const DashboardScreen = () => {
+  useTranslation();
   const { logs, totals, isLoading } = useDailyLog();
   const { profile } = useProfile();
   const { currentStreak } = useStreak();
@@ -22,8 +26,8 @@ const DashboardScreen = () => {
       <main className="pt-24 pb-8 px-6 space-y-6">
         {/* Greeting */}
         <section>
-          <h2 className="font-headline text-hud-text-dim text-sm font-bold uppercase tracking-[0.2em] mb-1">Hey {displayName} 👋</h2>
-          <p className="font-headline text-3xl font-medium tracking-tight text-hud-text">Here's your day.</p>
+          <h2 className="font-headline text-hud-text-dim text-sm font-bold uppercase tracking-[0.2em] mb-1"> {tr("Hey")} {displayName} 👋</h2>
+          <p className="font-headline text-3xl font-medium tracking-tight text-hud-text"> {tr("Here's your day.")} </p>
         </section>
 
         {/* Streak banner */}
@@ -32,8 +36,8 @@ const DashboardScreen = () => {
           <div className="flex items-center gap-3">
             <Flame className="w-6 h-6 text-hud-orange" fill="currentColor" />
             <div>
-              <p className="font-headline font-bold text-hud-text">🔥 {currentStreak} day streak</p>
-              <p className="text-xs text-hud-text-dim">{currentStreak > 0 ? "Keep it up!" : "Log a meal to start"}</p>
+              <p className="font-headline font-bold text-hud-text">🔥 {currentStreak}  {tr("day streak")} </p>
+              <p className="text-xs text-hud-text-dim">{currentStreak > 0 ? tr("Keep it up!") : tr("Log a meal to start")}</p>
             </div>
           </div>
           <ChevronRight className="w-5 h-5 text-hud-text-dim" />
@@ -45,8 +49,8 @@ const DashboardScreen = () => {
           <div className="flex items-center gap-3">
             <BarChart3 className="w-5 h-5 text-hud-blue" />
             <div className="text-left">
-              <p className="font-headline font-bold text-hud-text text-sm">Weekly Report</p>
-              <p className="text-xs text-hud-text-dim">See your progress this week</p>
+              <p className="font-headline font-bold text-hud-text text-sm"> {tr("Weekly Report")} </p>
+              <p className="text-xs text-hud-text-dim"> {tr("See your progress this week")} </p>
             </div>
           </div>
           <ChevronRight className="w-5 h-5 text-hud-text-dim" />
@@ -61,8 +65,8 @@ const DashboardScreen = () => {
             <div className="w-9 h-9 rounded-full bg-hud-blue/15 flex items-center justify-center">
               <Scale className="w-4 h-4 text-hud-blue" />
             </div>
-            <p className="font-headline font-bold text-hud-text text-sm text-left leading-tight">⚖️ Weight Tracker</p>
-            <p className="text-[10px] text-hud-text-dim text-left">BMI · history · target</p>
+            <p className="font-headline font-bold text-hud-text text-sm text-left leading-tight"> {tr("⚖️ Weight Tracker")} </p>
+            <p className="text-[10px] text-hud-text-dim text-left"> {tr("BMI · history · target")} </p>
           </button>
           <button
             onClick={() => navigate("/nutritionist")}
@@ -71,8 +75,8 @@ const DashboardScreen = () => {
             <div className="w-9 h-9 rounded-full bg-emerald-500/20 flex items-center justify-center">
               <Salad className="w-4 h-4 text-emerald-400" />
             </div>
-            <p className="font-headline font-bold text-hud-text text-sm text-left leading-tight">🥗 Ask Nutritionist</p>
-            <p className="text-[10px] text-hud-text-dim text-left">Personalized advice</p>
+            <p className="font-headline font-bold text-hud-text text-sm text-left leading-tight"> {tr("🥗 Ask Nutritionist")} </p>
+            <p className="text-[10px] text-hud-text-dim text-left"> {tr("Personalized advice")} </p>
           </button>
         </div>
 
@@ -93,9 +97,9 @@ const DashboardScreen = () => {
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
               <span className="font-headline text-4xl font-bold text-hud-text">
-                {Math.max(goal - totals.calories, 0).toLocaleString()}
+                {Math.max(goal - totals.calories, 0).toLocaleString(getLocale())}
               </span>
-              <span className="font-headline text-sm font-bold uppercase tracking-widest text-hud-text-dim mt-1">kcal left</span>
+              <span className="font-headline text-sm font-bold uppercase tracking-widest text-hud-text-dim mt-1"> {tr("kcal left")} </span>
               <span className="text-xs text-hud-text-dim mt-1">{totals.calories} / {goal}</span>
             </div>
           </div>
@@ -110,8 +114,8 @@ const DashboardScreen = () => {
           ].map((m) => (
             <div key={m.label} className="space-y-2">
               <div className="flex justify-between items-end">
-                <span className="font-label text-xs font-bold uppercase tracking-wider text-hud-text-dim">{m.label}</span>
-                <span className="font-headline text-lg font-bold text-hud-text">{m.value.toFixed(0)}g <span className="text-xs text-hud-text-dim">/ {m.max}g</span></span>
+                <span className="font-label text-xs font-bold uppercase tracking-wider text-hud-text-dim">{tr(m.label)}</span>
+                <span className="font-headline text-lg font-bold text-hud-text">{m.value.toFixed(0)} {tr("g")} <span className="text-xs text-hud-text-dim">/ {m.max} {tr("g")} </span></span>
               </div>
               <div className="h-3 w-full bg-hud-card-high rounded-full overflow-hidden">
                 <div className={`h-full ${m.color} rounded-full ${m.glow}`} style={{ width: `${Math.min((m.value / m.max) * 100, 100)}%` }} />
@@ -125,9 +129,9 @@ const DashboardScreen = () => {
 
         {/* Today's Fuel */}
         <section className="space-y-4">
-          <h3 className="font-headline text-xl font-bold tracking-tight text-hud-text">Today's Fuel</h3>
+          <h3 className="font-headline text-xl font-bold tracking-tight text-hud-text"> {tr("Today's Fuel")} </h3>
           {logs.length === 0 && !isLoading && (
-            <p className="text-hud-text-dim text-sm">No meals yet. Snap your first!</p>
+            <p className="text-hud-text-dim text-sm"> {tr("No meals yet. Snap your first!")} </p>
           )}
           <div className="space-y-3">
             {logs.map((log) => (
@@ -143,10 +147,10 @@ const DashboardScreen = () => {
                 )}
                 <div className="flex-grow min-w-0">
                   <p className="font-label text-[10px] font-bold uppercase tracking-[0.15em] text-hud-text-dim">
-                    {new Date(log.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    {new Date(log.created_at).toLocaleTimeString(getLocale(), { hour: "2-digit", minute: "2-digit" })}
                   </p>
                   <h4 className="font-headline text-lg font-medium text-hud-text truncate">{log.food_name}</h4>
-                  <p className="font-body text-sm text-hud-text-dim">{log.calories} kcal • {Number(log.protein_g).toFixed(0)}g Protein</p>
+                  <p className="font-body text-sm text-hud-text-dim">{log.calories}  {tr("kcal •")} {Number(log.protein_g).toFixed(0)} {tr("g Protein")} </p>
                 </div>
               </div>
             ))}

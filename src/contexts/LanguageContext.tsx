@@ -44,7 +44,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const change = useMutation({
     mutationFn: async (next: AppLanguage) => {
       if (!user) return;
-      const { error } = await supabase.from("profiles").update({ language: next }).eq("user_id", user.id);
+      const { error } = await supabase.from("profiles").update({ language: next }).eq("user_id", user.id).select("language").single();
       if (error) throw error;
     },
     onMutate: async (next) => {
@@ -61,6 +61,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       toast.error(i18n.t("Could not save language. Please try again."));
     },
   });
+
+  const migratedUser = useRef<string>();
+  useEffect(() => {
+    if (!user || saved !== null || migratedUser.current === user.id) return;
+    migratedUser.current = user.id;
+    try {
+      const legacy = localStorage.getItem("davebot_lang");
+      if (legacy === "fr" || legacy === "en") change.mutate(legacy);
+    } catch { /* Storage can be unavailable; profile saving still works. */ }
+  }, [saved, user?.id]);
 
   return (
     <LanguageContext.Provider value={{ language, saving: change.isPending, setLanguage: (next) => {
