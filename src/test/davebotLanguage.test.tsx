@@ -24,6 +24,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 describe("DaveBot language selection", () => {
   beforeEach(async () => {
+    Object.defineProperty(HTMLElement.prototype, "scrollTo", { configurable: true, value: vi.fn() });
     localStorage.clear(); invoke.mockReset(); stored.language = "fr";
     save.mockImplementation(async (value) => { stored.language = value.language; return { error: null }; });
     await i18n.changeLanguage("fr");

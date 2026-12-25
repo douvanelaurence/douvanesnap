@@ -26,7 +26,7 @@ const ChatListScreen = () => {
   const online = useOnlinePresence();
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-screen bg-background pt-20 pb-28">
       <TopBar />
       <div className="px-4 pt-4 pb-2 flex items-center justify-between">
         <div className="flex items-center gap-3">

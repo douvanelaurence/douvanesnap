@@ -63,8 +63,8 @@ const WeeklyReportScreen = () => {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "DaveSnap Weekly Report",
-          text: `My weekly average: ${report?.avgCal} kcal/day • ${report?.totalSnaps} snaps this week! 📸`,
+          title: tr("DaveSnap Weekly Report"),
+          text: tr("My weekly average: {{calories}} kcal/day • {{snaps}} snaps this week! 📸", { calories: report?.avgCal, snaps: report?.totalSnaps }),
         });
       } catch { /* cancelled */ }
     } else {

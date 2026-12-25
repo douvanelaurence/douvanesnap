@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
+import { t as tr } from "i18next";
 
 export interface NotificationSettings {
   enabled: boolean;
@@ -75,7 +76,7 @@ export const useNotifications = () => {
 
   const requestPermission = useCallback(async () => {
     if (typeof Notification === "undefined") {
-      toast.error("Notifications not supported on this device");
+      toast.error(tr("Notifications not supported on this device"));
       return false;
     }
     try {
@@ -83,13 +84,13 @@ export const useNotifications = () => {
       setPermission(result);
       if (result === "granted") {
         updateSettings({ enabled: true });
-        toast.success("Notifications enabled 🔔");
+        toast.success(tr("Notifications enabled 🔔"));
         return true;
       }
-      toast.info("Notifications blocked. Enable them in browser settings.");
+      toast.info(tr("Notifications blocked. Enable them in browser settings."));
       return false;
     } catch {
-      toast.error("Could not enable notifications");
+      toast.error(tr("Could not enable notifications"));
       return false;
     }
   }, [updateSettings]);
@@ -109,7 +110,7 @@ export const useNotifications = () => {
         const key = `meal_${hour}`;
         const nextTrigger = schedule[key] || getNextTrigger(hour);
         if (now >= nextTrigger) {
-          showLocalNotification(`DaveSnap — ${label}`, body);
+          showLocalNotification(`DaveSnap — ${tr(label)}`, tr(body));
           schedule[key] = getNextTrigger(hour);
         } else if (!schedule[key]) {
           schedule[key] = nextTrigger;
@@ -126,16 +127,16 @@ export const useNotifications = () => {
 
   const fireStreakAlert = useCallback((streak: number) => {
     if (!settings.enabled || !settings.streakAlerts || permission !== "granted") return;
-    showLocalNotification("🔥 Streak alert!", `You're on a ${streak}-day streak. Don't break it — log a meal!`);
+    showLocalNotification(tr("🔥 Streak alert!"), tr("You're on a {{streak}}-day streak. Don't break it — log a meal!", { streak }));
   }, [settings, permission]);
 
   const fireGoalWarning = useCallback((current: number, goal: number) => {
     if (!settings.enabled || !settings.goalWarnings || permission !== "granted") return;
     const pct = (current / goal) * 100;
     if (pct >= 100) {
-      showLocalNotification("⚠️ Calorie goal reached", `You've hit ${current}/${goal} kcal today.`);
+      showLocalNotification(tr("⚠️ Calorie goal reached"), tr("You've hit {{current}}/{{goal}} kcal today.", { current, goal }));
     } else if (pct >= 90) {
-      showLocalNotification("📊 Almost there", `${current}/${goal} kcal — ${goal - current} kcal left.`);
+      showLocalNotification(tr("📊 Almost there"), tr("{{current}}/{{goal}} kcal — {{left}} kcal left.", { current, goal, left: goal - current }));
     }
   }, [settings, permission]);
 

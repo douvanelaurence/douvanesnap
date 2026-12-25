@@ -76,7 +76,7 @@ const PhoneAuth = () => {
     setStep("otp");
     setOtp("");
     setCountdown(RESEND_SECONDS);
-    toast.success(`Code sent to ${fullPhone}`);
+    toast.success(tr("Code sent to {{phone}}", { phone: fullPhone }));
   };
 
   const verifyOtp = async (token: string) => {

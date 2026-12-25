@@ -158,8 +158,8 @@ const ConversationScreen = () => {
   const isCommunity = conv?.type === "community";
   const title = conv?.name ?? otherUser?.display_name ?? "Chat";
   const subtitle = conv?.type === "direct"
-    ? (otherUser && online.has(otherUser.id) ? "en ligne" : "hors ligne")
-    : `${memberCount} membre${memberCount > 1 ? "s" : ""}`;
+    ? (otherUser && online.has(otherUser.id) ? tr("en ligne") : tr("hors ligne"))
+    : tr(memberCount === 1 ? "{{count}} member" : "{{count}} members", { count: memberCount });
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

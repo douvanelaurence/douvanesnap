@@ -96,7 +96,7 @@ const ResultsScreen = () => {
       input_method: "menu",
       ingredients: null,
     });
-    toast.success(`${dish.dish_name} added to log!`);
+    toast.success(tr("{{name}} added to log!", { name: dish.dish_name }));
   };
 
   const handleReanalyze = async () => {

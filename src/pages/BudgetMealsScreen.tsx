@@ -89,12 +89,12 @@ const BudgetMealsScreen = () => {
 
     if (!isOnline) {
       addToQueue({ ...payload, ingredients: undefined });
-      toast.success(`${m.localName} queued · syncs when online`);
+      toast.success(tr("{{name}} queued · syncs when online", { name: m.localName }));
       return;
     }
 
     addMeal.mutate(payload);
-    toast.success(`${m.localName} added! 💰`);
+    toast.success(tr("{{name}} added! 💰", { name: m.localName }));
   };
 
   return (

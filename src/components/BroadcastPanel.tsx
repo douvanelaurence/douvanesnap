@@ -55,7 +55,7 @@ const BroadcastPanel = () => {
     setConfirmOpen(false);
     try {
       const res = await send.mutateAsync({ title: title.trim(), message: message.trim(), type });
-      toast.success(`Notification envoyée à ${res.recipients} appareil(s) 🚀`);
+      toast.success(tr("Notification sent to {{count}} devices 🚀", { count: res.recipients }));
       setTitle("");
       setMessage("");
     } catch (e: any) {

@@ -1,4 +1,5 @@
 // OneSignal Web Push integration for DaveSnap.
+import { t as tr } from "i18next";
 // The public OneSignal App ID is fetched from the `onesignal-config` edge function,
 // so no build-time env var is required. The REST API key stays server-side only.
 
@@ -62,9 +63,9 @@ export const initOneSignal = async () => {
                 type: "push",
                 autoPrompt: true,
                 text: {
-                  actionMessage: "DaveSnap veut vous envoyer des notifications 🔔",
-                  acceptButton: "Autoriser",
-                  cancelButton: "Plus tard",
+                  actionMessage: tr("DaveSnap veut vous envoyer des notifications 🔔"),
+                  acceptButton: tr("Autoriser"),
+                  cancelButton: tr("Plus tard"),
                 },
               },
             ],

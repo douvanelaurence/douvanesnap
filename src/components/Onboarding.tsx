@@ -47,7 +47,7 @@ const Onboarding = ({ onComplete }: OnboardingProps) => {
         daily_goal_kcal: kcal,
         onboarding_completed: true,
       });
-      toast.success(`Daily goal set to ${kcal} kcal!`);
+      toast.success(tr("Daily goal set to {{kcal}} kcal!", { kcal }));
       trackEvent("onboarding_complete", { daily_goal_kcal: kcal, goal });
       onComplete();
     } catch {

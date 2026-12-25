@@ -1,3 +1,4 @@
+import { t as tr } from "i18next";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -66,7 +67,7 @@ export function useOfflineSync() {
     setQueue(remaining);
     setPendingCount(remaining.length);
     if (remaining.length < queue.length) {
-      toast.success(`Synced ${queue.length - remaining.length} offline meal(s)`);
+      toast.success(tr("Synced {{count}} offline meals", { count: queue.length - remaining.length }));
     }
   }, [user]);
 

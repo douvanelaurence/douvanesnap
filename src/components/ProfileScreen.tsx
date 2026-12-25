@@ -79,7 +79,7 @@ const ProfileScreen = () => {
         activity_level: activity,
         daily_goal_kcal: kcal,
       });
-      toast.success(`Profile saved! Goal: ${kcal} kcal/day`);
+      toast.success(tr("Profile saved! Goal: {{kcal}} kcal/day", { kcal }));
     } catch {
       toast.error(tr("Failed to save profile"));
     } finally {
@@ -117,7 +117,7 @@ const ProfileScreen = () => {
 
       if (type === "csv") exportCSV(rows);
       else exportPDF(rows);
-      toast.success(`${type.toUpperCase()} exported!`);
+      toast.success(tr("{{format}} exported!", { format: type.toUpperCase() }));
     } catch {
       toast.error(tr("Export failed"));
     } finally {

@@ -35,7 +35,7 @@ const LocalFoodsScreen = () => {
       input_method: "photo",
       ingredients: food.ingredients.map((i) => ({ name: i, quantity: "standard", calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 })),
     });
-    toast.success(`${food.localName} added to your log! 🇨🇲`);
+    toast.success(tr("{{name}} added to your log! 🇨🇲", { name: food.localName }));
   };
 
   return (

@@ -51,7 +51,7 @@ const AdminScreen = () => {
     const { error } = await supabase.from("user_roles").insert({ user_id: userId, role });
     setBusy(null);
     if (error) return toast.error(error.message);
-    toast.success(`Role "${role}" granted`);
+    toast.success(tr("Role {{role}} granted", { role: tr(role) }));
     qc.invalidateQueries({ queryKey: ["admin-all-roles"] });
   };
 
@@ -60,7 +60,7 @@ const AdminScreen = () => {
     const { error } = await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", role);
     setBusy(null);
     if (error) return toast.error(error.message);
-    toast.success(`Role "${role}" revoked`);
+    toast.success(tr("Role {{role}} revoked", { role: tr(role) }));
     qc.invalidateQueries({ queryKey: ["admin-all-roles"] });
   };
 
