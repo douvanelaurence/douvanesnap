@@ -1,3 +1,4 @@
+import { localizedErrorText } from "@/lib/localizedErrors";
 import { t as tr } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useState, useMemo } from "react";
@@ -117,7 +118,7 @@ const ResultsScreen = () => {
       setCorrectionName("");
       toast.success(tr("Re-analyzed as Cameroonian dish! 🇨🇲"));
     } catch (err: any) {
-      toast.error(err.message || tr("Failed to re-analyze"));
+      toast.error(localizedErrorText(err.message, "Failed to re-analyze"));
     } finally {
       setIsReanalyzing(false);
     }

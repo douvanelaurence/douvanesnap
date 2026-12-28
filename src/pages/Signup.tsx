@@ -1,3 +1,4 @@
+import { localizedErrorText } from "@/lib/localizedErrors";
 import { t as tr } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
@@ -30,7 +31,7 @@ const Signup = () => {
     });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(localizedErrorText(error.message));
     } else {
       toast.success(tr("Check your email for a verification link!"));
       navigate("/login");

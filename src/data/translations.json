@@ -660,7 +660,15 @@
     "Ouest": "West",
     "Nord": "North",
     "Nord-Ouest": "Northwest",
-    "Sud-Ouest": "Southwest"
+    "Sud-Ouest": "Southwest",
+    "Invalid login credentials": "Invalid login credentials",
+    "Email not confirmed": "Email not confirmed",
+    "User already registered": "User already registered",
+    "Invalid OTP": "Invalid OTP",
+    "Token has expired or is invalid": "Token has expired or is invalid",
+    "AI credits are exhausted.": "AI credits are exhausted.",
+    "Too many requests. Please try again shortly.": "Too many requests. Please try again shortly.",
+    "The assistant could not answer. Please try again.": "The assistant could not answer. Please try again."
   },
   "fr": {
     "1000 kcal Logged": "1000 kcal enregistrées",
@@ -1323,6 +1331,14 @@
     "Ouest": "Ouest",
     "Nord": "Nord",
     "Nord-Ouest": "Nord-Ouest",
-    "Sud-Ouest": "Sud-Ouest"
+    "Sud-Ouest": "Sud-Ouest",
+    "Invalid login credentials": "Identifiants incorrects",
+    "Email not confirmed": "Adresse e-mail non confirmée",
+    "User already registered": "Ce compte existe déjà",
+    "Invalid OTP": "Code de vérification incorrect",
+    "Token has expired or is invalid": "Le code a expiré ou est invalide",
+    "AI credits are exhausted.": "Crédits IA épuisés.",
+    "Too many requests. Please try again shortly.": "Trop de requêtes. Réessayez dans un instant.",
+    "The assistant could not answer. Please try again.": "L'assistant n'a pas pu répondre. Réessayez."
   }
 }

@@ -1,3 +1,4 @@
+import { localizedErrorText } from "@/lib/localizedErrors";
 import { t as tr } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useState, useEffect, useRef } from "react";
@@ -191,7 +192,7 @@ const VoiceModal = ({ onClose, onResult }: VoiceModalProps) => {
       onResult(data);
       onClose();
     } catch (err: any) {
-      toast.error(err.message || tr("Failed to analyze."));
+      toast.error(localizedErrorText(err.message, "Failed to analyze."));
     } finally {
       setIsAnalyzing(false);
     }

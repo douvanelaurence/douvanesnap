@@ -1,3 +1,4 @@
+import { localizedErrorText } from "@/lib/localizedErrors";
 import { t as tr } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -70,7 +71,7 @@ const PhoneAuth = () => {
     });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(localizedErrorText(error.message));
       return;
     }
     setStep("otp");
@@ -88,7 +89,7 @@ const PhoneAuth = () => {
     });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(localizedErrorText(error.message));
       setOtp("");
       return;
     }

@@ -1,3 +1,4 @@
+import { localizedErrorText } from "@/lib/localizedErrors";
 import { getLocale } from "@/lib/i18n";
 import { t as tr } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -85,7 +86,7 @@ const ConversationScreen = () => {
       setInput("");
       setAnnounceMode(false);
     } catch (e: any) {
-      toast.error(e.message ?? tr("Échec de l'envoi"));
+      toast.error(localizedErrorText(e.message, "Échec de l'envoi"));
     } finally {
       setSending(false);
     }
@@ -102,7 +103,7 @@ const ConversationScreen = () => {
       const { data: { publicUrl } } = supabase.storage.from("chat-media").getPublicUrl(path);
       await send({ type: "image", media_url: publicUrl, content: null });
     } catch (e: any) {
-      toast.error(e.message ?? tr("Upload impossible"));
+      toast.error(localizedErrorText(e.message, "Upload impossible"));
     } finally {
       setSending(false);
     }

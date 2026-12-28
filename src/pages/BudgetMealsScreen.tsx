@@ -8,6 +8,7 @@ import { budgetMeals, type BudgetMeal } from "@/data/budgetMeals";
 import { useDailyLog } from "@/hooks/useDailyLog";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { toast } from "sonner";
+import { matchesFoodSearch } from "@/lib/foodSearch";
 
 const CACHE_KEY = "davesnap_budget_meals_cache_v1";
 const PREFS_KEY = "davesnap_budget_meals_prefs_v1";
@@ -37,7 +38,7 @@ function loadCachedMeals(): BudgetMeal[] {
 }
 
 const BudgetMealsScreen = () => {
-  useTranslation();
+  const { i18n } = useTranslation();
   const navigate = useNavigate();
   const { addMeal } = useDailyLog();
   const { isOnline, addToQueue } = useOfflineSync();
@@ -65,14 +66,9 @@ const BudgetMealsScreen = () => {
     const q = search.trim().toLowerCase();
     return meals
       .filter((m) => m.price_fcfa <= maxPrice)
-      .filter(
-        (m) =>
-          !q ||
-          m.name.toLowerCase().includes(q) ||
-          m.localName.toLowerCase().includes(q)
-      )
+      .filter(m => matchesFoodSearch(m, q))
       .sort((a, b) => a.price_fcfa - b.price_fcfa);
-  }, [meals, search, maxPrice]);
+  }, [meals, search, maxPrice, i18n.language]);
 
   const handleAdd = (m: BudgetMeal) => {
     const payload = {
@@ -155,7 +151,7 @@ const BudgetMealsScreen = () => {
                   <span className="text-2xl">{m.emoji}</span>
                   <div>
                     <p className="font-headline font-bold text-hud-text text-sm">{m.localName}</p>
-                    <p className="text-xs text-hud-text-dim">{m.name}</p>
+                    <p className="text-xs text-hud-text-dim">{tr(m.name)}</p>
                   </div>
                 </div>
                 <p className="text-[11px] text-hud-text-dim font-body italic mt-2">💡 {tr(m.tip)}</p>

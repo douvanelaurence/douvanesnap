@@ -1,3 +1,4 @@
+import { localizedErrorText } from "@/lib/localizedErrors";
 import { getLocale } from "@/lib/i18n";
 import { t as tr } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -170,7 +171,7 @@ const SnapScreen = () => {
       }
       navigate("/results", { state: { data, imageUrl: imageData, method }, replace: true });
     } catch (err: any) {
-      toast.error(err.message || tr("Failed to analyze food."));
+      toast.error(localizedErrorText(err.message, "Failed to analyze food."));
       navigate("/", { replace: true });
     }
   };

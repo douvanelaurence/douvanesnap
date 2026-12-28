@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import TopBar from "@/components/TopBar";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { functionErrorMessage } from "@/lib/localizedErrors";
 
 type Msg = { id?: string; role: "user" | "assistant"; content: string; created_at?: string };
 type Lang = "fr" | "en";
@@ -157,7 +158,7 @@ const DaveBotScreen = () => {
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
       persist("assistant", reply);
     } catch (e: any) {
-      const msg = e?.message || t.error;
+      const msg = await functionErrorMessage(e, t.error);
       toast.error(msg);
       setMessages((prev) => [
         ...prev,

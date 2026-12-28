@@ -1,3 +1,4 @@
+import { localizedErrorText } from "@/lib/localizedErrors";
 import { getLocale } from "@/lib/i18n";
 import { t as tr } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -59,7 +60,7 @@ const BroadcastPanel = () => {
       setTitle("");
       setMessage("");
     } catch (e: any) {
-      toast.error(e?.message || tr("Échec de l'envoi"));
+      toast.error(localizedErrorText(e?.message, "Échec de l'envoi"));
     }
   };
 

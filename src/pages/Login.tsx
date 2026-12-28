@@ -1,3 +1,4 @@
+import { localizedErrorText } from "@/lib/localizedErrors";
 import { t as tr } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
@@ -25,7 +26,7 @@ const Login = () => {
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
-    if (error) toast.error(error.message);
+    if (error) toast.error(localizedErrorText(error.message));
     else navigate("/");
   };
 

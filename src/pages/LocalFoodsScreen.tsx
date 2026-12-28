@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { cameroonianFoods, type CameroonianFood } from "@/data/cameroonianFoods";
 import { useDailyLog } from "@/hooks/useDailyLog";
 import { toast } from "sonner";
+import { matchesFoodSearch } from "@/lib/foodSearch";
 
 const LocalFoodsScreen = () => {
   useTranslation();
@@ -14,13 +15,7 @@ const LocalFoodsScreen = () => {
   const { addMeal } = useDailyLog();
   const [search, setSearch] = useState("");
 
-  const filtered = cameroonianFoods.filter(
-    (f) =>
-      f.name.toLowerCase().includes(search.toLowerCase()) ||
-      f.localName.toLowerCase().includes(search.toLowerCase()) ||
-      f.region.toLowerCase().includes(search.toLowerCase()) ||
-      f.ingredients.some((i) => i.toLowerCase().includes(search.toLowerCase()))
-  );
+  const filtered = cameroonianFoods.filter(food => matchesFoodSearch(food, search));
 
   const handleAdd = (food: CameroonianFood) => {
     addMeal.mutate({
@@ -77,18 +72,18 @@ const LocalFoodsScreen = () => {
                   <div>
                     <p className="font-headline font-bold text-hud-text text-sm">{food.localName}</p>
                     {food.localName !== food.name && (
-                      <p className="text-xs text-hud-text-dim">{food.name}</p>
+                      <p className="text-xs text-hud-text-dim">{tr(food.name)}</p>
                     )}
                   </div>
                 </div>
                 <div className="flex items-center gap-1 mt-1">
                   <MapPin className="w-3 h-3 text-hud-text-dim" />
-                  <span className="text-[10px] text-hud-text-dim font-label">{food.region}</span>
+                  <span className="text-[10px] text-hud-text-dim font-label">{tr(food.region)}</span>
                 </div>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {food.ingredients.slice(0, 4).map((ing) => (
                     <span key={ing} className="px-2 py-0.5 bg-hud-card-high rounded-full text-[10px] text-hud-text-dim font-label">
-                      {ing}
+                      {tr(ing)}
                     </span>
                   ))}
                   {food.ingredients.length > 4 && (

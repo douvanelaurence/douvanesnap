@@ -1,3 +1,4 @@
+import { localizedErrorText } from "@/lib/localizedErrors";
 import { t as tr } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
@@ -50,7 +51,7 @@ const AdminScreen = () => {
     setBusy(`${userId}:${role}:add`);
     const { error } = await supabase.from("user_roles").insert({ user_id: userId, role });
     setBusy(null);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(localizedErrorText(error.message));
     toast.success(tr("Role {{role}} granted", { role: tr(role) }));
     qc.invalidateQueries({ queryKey: ["admin-all-roles"] });
   };
@@ -59,7 +60,7 @@ const AdminScreen = () => {
     setBusy(`${userId}:${role}:rm`);
     const { error } = await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", role);
     setBusy(null);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(localizedErrorText(error.message));
     toast.success(tr("Role {{role}} revoked", { role: tr(role) }));
     qc.invalidateQueries({ queryKey: ["admin-all-roles"] });
   };

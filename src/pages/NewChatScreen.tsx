@@ -1,3 +1,4 @@
+import { localizedErrorText } from "@/lib/localizedErrors";
 import { t as tr } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
@@ -62,7 +63,7 @@ const NewChatScreen = () => {
       ]);
       navigate(`/chat/${conv.id}`);
     } catch (e: any) {
-      toast.error(e.message ?? tr("Impossible de créer la discussion"));
+      toast.error(localizedErrorText(e.message, "Impossible de créer la discussion"));
     } finally {
       setBusy(false);
     }
@@ -87,7 +88,7 @@ const NewChatScreen = () => {
       ]);
       navigate(`/chat/${conv.id}`);
     } catch (e: any) {
-      toast.error(e.message ?? tr("Création échouée"));
+      toast.error(localizedErrorText(e.message, "Création échouée"));
     } finally {
       setBusy(false);
     }
