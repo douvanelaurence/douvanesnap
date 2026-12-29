@@ -70,6 +70,23 @@ describe("DaveBot language selection", () => {
     }));
   });
 
+  it("shows an AI credit failure and retries without duplicating the question", async () => {
+    invoke
+      .mockResolvedValueOnce({ data: { error: "AI credits are exhausted." }, error: null })
+      .mockResolvedValueOnce({ data: { reply: "Hello!" }, error: null });
+    mount();
+    fireEvent.change(screen.getByPlaceholderText("Pose ta question à DaveBot…"), { target: { value: "Bonjour" } });
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Crédits IA épuisés."));
+    expect(screen.getAllByText("Bonjour")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Envoyer" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    await waitFor(() => expect(screen.getByText("Hello!")).toBeInTheDocument());
+    expect(screen.getAllByText("Bonjour")).toHaveLength(1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledTimes(2);
+  });
+
   it("restores the previous language when saving fails", async () => {
     save.mockResolvedValue({ error: new Error("Save failed") });
     mount();

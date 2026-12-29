@@ -2,7 +2,7 @@ import { t as tr } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Mic, Bot, Trash2, Loader2, Square } from "lucide-react";
+import { Send, Mic, Bot, Trash2, Loader2, Square, AlertCircle, RefreshCw, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -37,7 +37,7 @@ const GREETINGS: Record<Lang, string> = {
   en: "Hi 👋 I'm **DaveBot**, your Cameroonian nutrition assistant. Ask me anything — recipes, meal plans, or your daily summary! 🇨🇲",
 };
 
-const UI: Record<Lang, { online: string; clearConfirm: string; cleared: string; placeholder: string; voiceUnsupported: string; error: string; clearAria: string; sendAria: string; voiceAria: string; langAria: string }> = {
+const UI: Record<Lang, { online: string; clearConfirm: string; cleared: string; placeholder: string; voiceUnsupported: string; error: string; errorHelp: string; retry: string; dismiss: string; clearAria: string; sendAria: string; voiceAria: string; langAria: string }> = {
   fr: {
     online: "en ligne · gratuit",
     clearConfirm: "Effacer tout l'historique DaveBot ?",
@@ -45,6 +45,9 @@ const UI: Record<Lang, { online: string; clearConfirm: string; cleared: string; 
     placeholder: "Pose ta question à DaveBot…",
     voiceUnsupported: "La saisie vocale n'est pas supportée. Utilisez Chrome ou Edge.",
     error: "Erreur de connexion à DaveBot.",
+    errorHelp: "Ajoutez des crédits IA dans Workspace settings → Plans & credit usage, puis réessayez.",
+    retry: "Réessayer",
+    dismiss: "Fermer",
     clearAria: "Effacer l'historique",
     sendAria: "Envoyer",
     voiceAria: "Saisie vocale",
@@ -57,6 +60,9 @@ const UI: Record<Lang, { online: string; clearConfirm: string; cleared: string; 
     placeholder: "Ask DaveBot anything…",
     voiceUnsupported: "Voice input is not supported. Please use Chrome or Edge.",
     error: "Connection error with DaveBot.",
+    errorHelp: "Add AI credits in Workspace settings → Plans & credit usage, then try again.",
+    retry: "Try again",
+    dismiss: "Dismiss",
     clearAria: "Clear history",
     sendAria: "Send",
     voiceAria: "Voice input",
@@ -74,6 +80,9 @@ const DaveBotScreen = () => {
   const [messages, setMessages] = useState<Msg[]>([greeting]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [failedText, setFailedText] = useState<string | null>(null);
+  const [creditsError, setCreditsError] = useState(false);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -129,16 +138,21 @@ const DaveBotScreen = () => {
     await supabase.from("chatbot_messages").insert({ user_id: user.id, role, content });
   };
 
-  const send = async (text: string) => {
+  const send = async (text: string, isRetry = false) => {
     const trimmed = text.trim();
     if (!trimmed || sending || !user) return;
 
     const userMsg: Msg = { role: "user", content: trimmed };
-    const newMsgs = [...messages, userMsg];
-    setMessages(newMsgs);
-    setInput("");
+    const newMsgs: Msg[] = isRetry ? messages : [...messages, userMsg];
+    if (!isRetry) {
+      setMessages(newMsgs);
+      persist("user", trimmed);
+    }
+    if (!isRetry) setInput("");
     setSending(true);
-    persist("user", trimmed);
+    setErrorMessage(null);
+    setFailedText(null);
+    setCreditsError(false);
 
     try {
       // Send conversation (excluding the greeting bubble) to keep token use low
@@ -159,11 +173,11 @@ const DaveBotScreen = () => {
       persist("assistant", reply);
     } catch (e: any) {
       const msg = await functionErrorMessage(e, t.error);
+      const status = e?.context?.status;
+      setCreditsError(status === 402 || /credits?\s+(?:are\s+)?exhausted|crédits?\s+ia\s+épuisés/i.test(msg));
+      setErrorMessage(msg);
+      setFailedText(trimmed);
       toast.error(msg);
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: `⚠️ ${msg}` },
-      ]);
     } finally {
       setSending(false);
     }
@@ -291,8 +305,51 @@ const DaveBotScreen = () => {
         </AnimatePresence>
       </div>
 
+      {errorMessage && (
+        <div
+          role="alert"
+          aria-live="polite"
+          className="mx-3 mb-2 rounded-2xl border border-secondary/40 bg-secondary/10 px-3 py-3"
+        >
+          <div className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-foreground">{errorMessage}</p>
+              {creditsError && (
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{t.errorHelp}</p>
+              )}
+              <div className="mt-2 flex items-center gap-2">
+                {failedText && (
+                  <button
+                    type="button"
+                    onClick={() => void send(failedText, true)}
+                    disabled={sending}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-[11px] font-bold text-secondary-foreground disabled:opacity-50"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    {t.retry}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErrorMessage(null);
+                    setFailedText(null);
+                    setCreditsError(false);
+                  }}
+                  aria-label={t.dismiss}
+                  className="p-1.5 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Quick replies */}
-      {messages.length <= 2 && !sending && (
+      {messages.length <= 2 && !sending && !errorMessage && (
         <div className="px-3 pb-2 flex gap-2 overflow-x-auto no-scrollbar">
           {QUICK_REPLIES[lang].map((q) => (
             <button
