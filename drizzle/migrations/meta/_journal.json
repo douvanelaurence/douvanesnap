@@ -15,6 +15,13 @@
       "when": 1797960313474,
       "tag": "0001_add_profile_language_preference",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798564481033,
+      "tag": "0002_restrict_community_settings_read_access",
+      "breakpoints": true
     }
   ]
 }
