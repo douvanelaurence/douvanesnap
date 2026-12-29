@@ -22,6 +22,13 @@
       "when": 1798564481033,
       "tag": "0002_restrict_community_settings_read_access",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798564569599,
+      "tag": "0003_restore_public_read_community_settings",
+      "breakpoints": true
     }
   ]
 }
