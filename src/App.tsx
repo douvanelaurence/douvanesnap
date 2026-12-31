@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
-import { initOneSignal } from "@/lib/onesignal";
+import { initOneSignal, syncOneSignalUser } from "@/lib/onesignal";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -81,11 +81,12 @@ const AppContent = () => {
   useTheme();
   useNotifications();
   const { isOnline, pendingCount } = useOfflineSync();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
+  useEffect(() => { void initOneSignal(); }, []);
   useEffect(() => {
-    if (user) initOneSignal();
-  }, [user]);
+    if (!authLoading) void syncOneSignalUser(user?.id ?? null);
+  }, [user?.id, authLoading]);
 
   return (
     <>
