@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Anyone reads community settings" ON public.community_settings;
